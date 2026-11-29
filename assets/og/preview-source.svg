@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
   <!--
-    Omadia · iMessage link-preview banner (og:image), source.
-    Design language: Lume (omadia visual spec v0.4) — dark canvas surface
+    idaria · iMessage link-preview banner (og:image), source.
+    Design language: Lume (idaria visual spec v0.4) — dark canvas surface
     gradient, accent-as-illumination (Lagoon), directional top border, text
-    tokens. No logo mark exists yet: the brand is the "omadia" wordmark
+    tokens. No logo mark exists yet: the brand is the "idaria" wordmark
     (Days One, .font-logo) + tagline, exactly as the web-ui header renders it.
 
     Source of assets/og/preview.jpg (1200×630). The brand block is <g id="brand">.

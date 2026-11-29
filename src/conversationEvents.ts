@@ -1,4 +1,4 @@
-import type { ConversationMessageEvent } from '@omadia/channel-sdk';
+import type { ConversationMessageEvent } from '@idaria/channel-sdk';
 
 import type { SendbluePayload } from './inbound.js';
 

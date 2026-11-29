@@ -3,13 +3,13 @@ import type { AnswerEntry } from './answerStore.js';
 /**
  * Server-rendered fallback page for answer links (`GET /api/imessage/a/:token`).
  *
- * This page is what a recipient WITHOUT the Omadia app sees — and what
+ * This page is what a recipient WITHOUT the idaria app sees — and what
  * Apple's link-preview crawler fetches for the bubble card (hence the OG
  * tags). Fully self-contained (inline CSS/JS, no external assets) so it
  * renders behind any self-hosted reverse proxy. Rendering is side-effect
  * free; the actual answer is a JS `fetch` POST to the reply endpoint.
  *
- * Styling follows the Lume design language (omadia visual spec v0.4): surface
+ * Styling follows the Lume design language (idaria visual spec v0.4): surface
  * luminosity (gradient pairs), accent-as-illumination (two-stop glow),
  * directional borders (top edge catches light), radius scale 6/8/12.
  *
@@ -86,7 +86,7 @@ export function renderAnswerPage(view: AnswerPageView): string {
 
   const appButton =
     view.appUrl && entry && entry.state === 'open'
-      ? `<a class="btn btn-secondary" href="${escapeAttr(view.appUrl)}">In der Omadia-App öffnen</a>`
+      ? `<a class="btn btn-secondary" href="${escapeAttr(view.appUrl)}">In der idaria-App öffnen</a>`
       : '';
 
   const ogExtra = [
@@ -109,12 +109,12 @@ export function renderAnswerPage(view: AnswerPageView): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<meta property="og:site_name" content="Omadia">
+<meta property="og:site_name" content="idaria">
 <meta property="og:title" content="${escapeAttr(ogTitle)}">
-<meta property="og:description" content="Antwort-Auswahl · Omadia">
+<meta property="og:description" content="Antwort-Auswahl · idaria">
 <meta property="og:type" content="website">
 ${ogExtra}
-<title>Omadia · Antwort</title>
+<title>idaria · Antwort</title>
 <style>
   /* ---- Lume tokens (spec §2), Lagoon palette, light values ---------------- */
   :root {
@@ -318,7 +318,7 @@ ${ogExtra}
 </head>
 <body>
 <main class="card" id="card">
-  <span class="brand">Omadia</span>
+  <span class="brand">idaria</span>
   ${main}
   ${appButton}
 </main>

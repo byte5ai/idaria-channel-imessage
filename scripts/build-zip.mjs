@@ -6,7 +6,7 @@
  * anything the host doesn't already ship would have to be inlined. This
  * channel has ZERO runtime deps (global fetch + node:crypto), so the bundle
  * step only stitches the local src/ modules into a single dist/plugin.js
- * (ESM), keeping the host-provided peers (`@omadia/*`, `express`) external.
+ * (ESM), keeping the host-provided peers (`@idaria/*`, `express`) external.
  *
  * Steps:
  *   1) esbuild bundle  → dist/plugin.js
@@ -19,7 +19,7 @@
  * immutable, so a bad zip is a permanent artefact. Use `npm run build:only`
  * to skip the gate deliberately (e.g. while iterating on packaging).
  *
- * The gate matters most when the adjacent omadia checkout is stale: the tsc
+ * The gate matters most when the adjacent idaria checkout is stale: the tsc
  * `paths` alias points at `harness-channel-sdk/dist`, so an un-rebuilt SDK
  * silently typechecks against an outdated API surface (see README).
  */
@@ -70,8 +70,8 @@ await build({
   banner: { js: ESM_BANNER },
   external: [
     // Host-provided peers — must NOT be inlined (resolve from host node_modules).
-    '@omadia/channel-sdk',
-    '@omadia/plugin-api',
+    '@idaria/channel-sdk',
+    '@idaria/plugin-api',
     'express',
   ],
 });

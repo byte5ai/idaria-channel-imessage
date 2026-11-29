@@ -12,8 +12,8 @@ import type {
   QuestionCard,
   SemanticAnswer,
   TargetedSendProvider,
-} from '@omadia/channel-sdk';
-import type { PluginContext } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { PluginContext } from '@idaria/plugin-api';
 
 import { activate, type ActivationDeps } from '../src/plugin.js';
 
@@ -186,7 +186,7 @@ async function startHarness(
   assert.equal(publicRegistration.prefix, '/api/imessage', 'public router prefix is load-bearing');
 
   const app = express();
-  app.use(express.json()); // the omadia host parses JSON before the plugin router
+  app.use(express.json()); // the idaria host parses JSON before the plugin router
   app.use(publicRegistration.prefix, publicRegistration.router);
   // The admin router is mounted bare: the host's session gate is not under
   // test here, the status the operator sees is.
@@ -229,7 +229,7 @@ async function waitFor(cond: () => boolean, what: string): Promise<void> {
 
 const inbound = (over: Record<string, unknown> = {}) => ({
   from_number: SENDER,
-  content: 'Hallo omadia',
+  content: 'Hallo idaria',
   status: 'RECEIVED',
   is_outbound: false,
   message_handle: `mh-${Math.random().toString(36).slice(2)}`,
@@ -323,7 +323,7 @@ describe('plugin.activate — inbound turns', () => {
       assert.equal(res.status, 200, 'acked immediately');
       await waitFor(() => h.sends.length === 1, 'sendblue reply');
 
-      assert.equal(h.chatCalls[0]?.userMessage, 'Hallo omadia');
+      assert.equal(h.chatCalls[0]?.userMessage, 'Hallo idaria');
       assert.equal(h.chatCalls[0]?.sessionScope, `imessage:${SENDER}`);
       assert.equal(h.chatCalls[0]?.userId, SENDER);
       assert.equal(h.sends[0]?.body.number, SENDER);
@@ -409,7 +409,7 @@ describe('plugin.activate — answer-link round trip', () => {
   } as SemanticAnswer;
 
   it('appends a capability URL, accepts the pick, and drives the follow-up turn', async () => {
-    const h = await startHarness({ public_base_url: 'https://omadia.example.com' }, {}, { admitDecorations: ADMIT_ALL });
+    const h = await startHarness({ public_base_url: 'https://idaria.example.com' }, {}, { admitDecorations: ADMIT_ALL });
     try {
       scriptedAnswers = [CHOICE_ANSWER, { text: 'Di ist gebucht.' }];
 
@@ -422,7 +422,7 @@ describe('plugin.activate — answer-link round trip', () => {
       assert.ok(text.includes('1) Di 10:00'), `text bubble must list the options, got:\n${text}`);
       assert.ok(!text.includes('http'), 'text bubble must not embed the URL');
       const link = String(h.sends[1]?.body.content);
-      const match = /^https:\/\/omadia\.example\.com\/api\/imessage\/a\/([A-Za-z0-9_-]+)$/.exec(link);
+      const match = /^https:\/\/idaria\.example\.com\/api\/imessage\/a\/([A-Za-z0-9_-]+)$/.exec(link);
       assert.ok(match, `second bubble must be exactly the answer link, got:\n${link}`);
       const token = match![1]!;
 
@@ -457,7 +457,7 @@ describe('plugin.activate — answer-link round trip', () => {
   });
 
   it('invalidates a pending link when the user replies by text instead', async () => {
-    const h = await startHarness({ public_base_url: 'https://omadia.example.com' }, {}, { admitDecorations: ADMIT_ALL });
+    const h = await startHarness({ public_base_url: 'https://idaria.example.com' }, {}, { admitDecorations: ADMIT_ALL });
     try {
       scriptedAnswers = [CHOICE_ANSWER, { text: 'Ok!' }];
 
@@ -495,7 +495,7 @@ describe('plugin.activate — answer-link round trip', () => {
   });
 
   it('sends no answer link while the registry does not declare it for iMessage', async () => {
-    const h = await startHarness({ public_base_url: 'https://omadia.example.com' });
+    const h = await startHarness({ public_base_url: 'https://idaria.example.com' });
     try {
       scriptedAnswers = [CHOICE_ANSWER];
       await postWebhook(h.base, SECRET, inbound({ content: 'Buche einen Slot' }));
@@ -702,7 +702,7 @@ describe('plugin.activate — US7 Agent binding (channelResolver)', () => {
       await waitFor(() => harness.sends.length === 1, 'refusal notice sent');
       // Both keys were asked before giving up.
       assert.deepEqual(probes.map((p) => p.channelKey), [SENDER, LINE]);
-      // byte5ai/omadia#1598: a rejected conversation is refused. It must not be
+      // byte5ai/idaria#1598: a rejected conversation is refused. It must not be
       // handed to the default agent, whose own refusal used to come back as
       // "an error occurred, try again".
       assert.equal(harness.chatCalls.length, 0, 'the default agent must not run');
@@ -1707,7 +1707,7 @@ describe('plugin.activate — criterion 5: every emitter path names its speaker'
   });
 });
 
-describe('plugin.activate — routines and triggers (omadia#1086)', () => {
+describe('plugin.activate — routines and triggers (idaria#1086)', () => {
   type ProactiveSendFn = (ref: unknown, message: { text: string; speaker?: unknown }) => Promise<void>;
 
   function fakeRoutines() {

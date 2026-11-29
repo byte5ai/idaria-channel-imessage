@@ -6,11 +6,11 @@
  * (already a dev dependency) transpiles each `tests/*.test.ts` into
  * `.test-build/` first, bundling the `src/` modules under test directly.
  *
- * `@omadia/channel-sdk` is aliased to the adjacent omadia checkout's built
+ * `@idaria/channel-sdk` is aliased to the adjacent idaria checkout's built
  * dist (same source the tsconfig `paths` typecheck uses) because plugin.ts
  * imports runtime values from it (isNoReply, getChatAgent). Build it first:
- * `npm run build` in `../omadia/middleware/packages/harness-channel-sdk`.
- * `@omadia/plugin-api` is aliased the same way (the SDK dist imports it).
+ * `npm run build` in `../idaria/middleware/packages/harness-channel-sdk`.
+ * `@idaria/plugin-api` is aliased the same way (the SDK dist imports it).
  */
 
 import { spawnSync } from 'node:child_process';
@@ -25,20 +25,20 @@ const pkgRoot = resolve(here, '..');
 const testsDir = join(pkgRoot, 'tests');
 const outDir = join(pkgRoot, '.test-build');
 
-// OMADIA_CHANNEL_SDK_DIST overrides the default sibling-checkout location, so
+// IDARIA_CHANNEL_SDK_DIST overrides the default sibling-checkout location, so
 // the suite also runs against a kernel worktree that lives elsewhere.
 const channelSdkDist =
-  process.env.OMADIA_CHANNEL_SDK_DIST ??
-  resolve(pkgRoot, '../omadia/middleware/packages/harness-channel-sdk/dist/index.js');
+  process.env.IDARIA_CHANNEL_SDK_DIST ??
+  resolve(pkgRoot, '../idaria/middleware/packages/harness-channel-sdk/dist/index.js');
 // The channel SDK re-exports runtime values from plugin-api (speaker, cards),
 // so its dist needs plugin-api resolvable too; it sits next to the SDK package.
 const pluginApiDist =
-  process.env.OMADIA_PLUGIN_API_DIST ??
+  process.env.IDARIA_PLUGIN_API_DIST ??
   resolve(dirname(channelSdkDist), '../../plugin-api/dist/index.js');
 if (!existsSync(channelSdkDist)) {
   console.error(
-    `@omadia/channel-sdk dist not found at ${channelSdkDist}\n` +
-      'Build it first: npm run build in ../omadia/middleware/packages/harness-channel-sdk',
+    `@idaria/channel-sdk dist not found at ${channelSdkDist}\n` +
+      'Build it first: npm run build in ../idaria/middleware/packages/harness-channel-sdk',
   );
   process.exit(1);
 }
@@ -65,8 +65,8 @@ await build({
   sourcemap: 'inline',
   logLevel: 'error',
   alias: {
-    '@omadia/channel-sdk': channelSdkDist,
-    '@omadia/plugin-api': pluginApiDist,
+    '@idaria/channel-sdk': channelSdkDist,
+    '@idaria/plugin-api': pluginApiDist,
   },
   // express is a real devDependency (resolved from node_modules at runtime).
   external: ['express'],

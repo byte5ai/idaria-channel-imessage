@@ -1,4 +1,4 @@
-import type { IncomingAttachment, IncomingTurn } from '@omadia/channel-sdk';
+import type { IncomingAttachment, IncomingTurn } from '@idaria/channel-sdk';
 
 /**
  * Inbound Sendblue webhook payload (receive-webhook AND status-callback share

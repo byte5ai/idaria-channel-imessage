@@ -136,7 +136,7 @@ describe('manifest.yaml ↔ consumed services', () => {
       assert.ok(
         new RegExp(`- "${name}@`).test(manifest),
         `ctx.services.get('${name}') is not declared in requires/optional_requires — ` +
-          'the kernel service gate (omadia#838) rejects undeclared names at activation',
+          'the kernel service gate (idaria#838) rejects undeclared names at activation',
       );
     }
   });

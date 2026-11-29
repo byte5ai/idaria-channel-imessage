@@ -1,4 +1,4 @@
-import type { AgentSpeaker, SemanticAnswer, Speaker, SystemNotice } from '@omadia/channel-sdk';
+import type { AgentSpeaker, SemanticAnswer, Speaker, SystemNotice } from '@idaria/channel-sdk';
 
 import { renderAnswerParts, type RenderOptions } from './renderer.js';
 import type { SendblueClient, SendMessageResult } from './sendblueClient.js';

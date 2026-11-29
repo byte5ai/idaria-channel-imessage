@@ -1,15 +1,15 @@
 {
-  "name": "@omadia/channel-imessage",
-  "version": "0.5.0",
+  "name": "@idaria/channel-imessage",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "main": "dist/plugin.js",
-  "description": "iMessage channel for the Omadia harness — Sendblue REST API (send-message + inbound webhook). Routes iMessage chats into the Omadia orchestrator.",
+  "description": "iMessage channel for the idaria harness — Sendblue REST API (send-message + inbound webhook). Routes iMessage chats into the idaria orchestrator.",
   "license": "MIT",
-  "homepage": "https://github.com/byte5ai/omadia-channel-imessage",
+  "homepage": "https://github.com/byte5ai/idaria-channel-imessage",
   "repository": {
     "type": "git",
-    "url": "https://github.com/byte5ai/omadia-channel-imessage.git"
+    "url": "https://github.com/byte5ai/idaria-channel-imessage.git"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -19,8 +19,8 @@
     "clean": "rm -rf dist out .test-build"
   },
   "peerDependencies": {
-    "@omadia/channel-sdk": "*",
-    "@omadia/plugin-api": "*",
+    "@idaria/channel-sdk": "*",
+    "@idaria/plugin-api": "*",
     "express": "^5.0.0"
   },
   "devDependencies": {

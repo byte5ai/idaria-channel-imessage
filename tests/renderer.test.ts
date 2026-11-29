@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { admitDecorations, type SemanticAnswer } from '@omadia/channel-sdk';
+import { admitDecorations, type SemanticAnswer } from '@idaria/channel-sdk';
 
 import { mdToPlainText, renderAnswer, renderAnswerBubbles, renderAnswerParts } from '../src/renderer.js';
 
@@ -221,14 +221,14 @@ describe('renderAnswer — SemanticAnswer degradation', () => {
   });
 
   it('appends the answer link when the registry admits the affordance', () => {
-    const url = 'https://omadia.example.com/api/imessage/a/tok123';
+    const url = 'https://idaria.example.com/api/imessage/a/tok123';
     const out = renderAnswer(answer({ interactive: CHOICE }), { choiceLinkUrl: url, admit: admitAll });
     assert.ok(out.includes('Oder wähle hier aus:'));
     assert.ok(out.includes(url));
   });
 
   it('drops the answer link while the registry does not declare it for iMessage', () => {
-    const url = 'https://omadia.example.com/api/imessage/a/tok123';
+    const url = 'https://idaria.example.com/api/imessage/a/tok123';
     const parts = renderAnswerParts(answer({ interactive: CHOICE }), { choiceLinkUrl: url });
     assert.equal(parts.bubbles.length, 1);
     assert.ok(!parts.bubbles[0]!.includes('http'));
@@ -236,7 +236,7 @@ describe('renderAnswer — SemanticAnswer degradation', () => {
   });
 
   it('splits a linked choice into a text bubble and a bare-URL bubble', () => {
-    const url = 'https://omadia.example.com/api/imessage/a/tok123';
+    const url = 'https://idaria.example.com/api/imessage/a/tok123';
     const parts = renderAnswerParts(answer({ interactive: CHOICE }), {
       choiceLinkUrl: url,
       admit: admitAll,

@@ -3,7 +3,7 @@ import type {
   TargetedDeliveryOutcome,
   TargetedMessage,
   TargetedSendProvider,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { numberFromPrincipal } from './agentResolution.js';
 import { emitAnswer, systemAnswer } from './emit.js';

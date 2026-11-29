@@ -1,4 +1,4 @@
-import type { OutgoingInteractive } from '@omadia/channel-sdk';
+import type { OutgoingInteractive } from '@idaria/channel-sdk';
 
 /**
  * The question a conversation is waiting on, kept so a typed number can be

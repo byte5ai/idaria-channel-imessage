@@ -5,7 +5,7 @@ import {
   type ChannelRouteContext,
   type ChatAgent,
   type SystemNotice,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /**
  * Which agent a turn belongs to (spec 2042 §5.6, INV-1/6/7). The kernel's

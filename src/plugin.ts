@@ -17,8 +17,8 @@ import {
   type PaceClock,
   type IncomingTurn,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
-import type { PluginContext, RoutinesIntegration } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { PluginContext, RoutinesIntegration } from '@idaria/plugin-api';
 
 import { createAdminRouter } from './adminRouter.js';
 import {
@@ -93,7 +93,7 @@ export async function activate(
   const fromNumber = (ctx.config.get<string>('from_number') ?? '').trim();
   if (fromNumber.length === 0) {
     throw new Error(
-      '@omadia/channel-imessage: from_number (Sendblue line, E.164) is required — set it in the plugin setup',
+      '@idaria/channel-imessage: from_number (Sendblue line, E.164) is required — set it in the plugin setup',
     );
   }
   const apiBaseUrl = trimBase(ctx.config.get<string>('api_base_url') ?? 'https://api.sendblue.co');
@@ -124,7 +124,7 @@ export async function activate(
   const state = createChannelState();
   patchState(state, { me: { fromNumber } });
 
-  // Triggers and routines (spec 2042 §5.12, omadia#1086): published by the
+  // Triggers and routines (spec 2042 §5.12, idaria#1086): published by the
   // kernel only with a database. Absent = agents set no triggers or routines here.
   const routines = ctx.services.get<RoutinesIntegration>('routinesIntegration');
 
@@ -599,7 +599,7 @@ async function sendNotice(rt: TurnRuntime, turn: IncomingTurn, notice: SemanticA
 }
 
 /**
- * Answer a turn no Agent may handle (byte5ai/omadia#1598, spec 2042 INV-7).
+ * Answer a turn no Agent may handle (byte5ai/idaria#1598, spec 2042 INV-7).
  * The host refuses a conversation its binding resolver rejects rather than
  * letting another orchestrator answer it; this channel says so in the chat, as
  * a `system` message, instead of running the turn into the default agent.
