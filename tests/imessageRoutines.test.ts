@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemorySpeakerHistoryStore } from '@omadia/channel-sdk';
+import { InMemorySpeakerHistoryStore } from '@idaria/channel-sdk';
 
 import { createIMessageProactiveSend, createIMessageRoutineTurn } from '../src/imessageRoutines.js';
 
 /**
- * Triggers and routines on iMessage (spec 2042 §5.12, omadia#1086): the turn
+ * Triggers and routines on iMessage (spec 2042 §5.12, idaria#1086): the turn
  * files the conversation as a generic channel ref, and a delivery goes to that
  * number through the one emitter, under the same allowlist as every send.
  */

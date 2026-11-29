@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { InMemorySpeakerHistoryStore, type SemanticAnswer } from '@omadia/channel-sdk';
+import { InMemorySpeakerHistoryStore, type SemanticAnswer } from '@idaria/channel-sdk';
 
 import { MissingSpeakerError, agentAnswer, emitAnswer, stampSpeaker, systemAnswer } from '../src/emit.js';
 import type { SendblueClient } from '../src/sendblueClient.js';

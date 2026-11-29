@@ -8,7 +8,7 @@ import {
   admitDecorations,
   decorationsFor,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { CHANNEL_TYPE, renderAnswerParts } from '../src/renderer.js';
 

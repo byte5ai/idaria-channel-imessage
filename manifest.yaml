@@ -1,7 +1,7 @@
 schema_version: "1"
 
 # ===========================================================================
-# @omadia/channel-imessage — iMessage channel (Sendblue REST API)
+# @idaria/channel-imessage — iMessage channel (Sendblue REST API)
 # ---------------------------------------------------------------------------
 # Schema of truth: docs/harness-platform/manifest-schema.v1.yaml (section 14).
 # A channel ROUTES turns — it has NO capabilities / playbook of its own. It
@@ -11,12 +11,12 @@ schema_version: "1"
 # ===========================================================================
 
 identity:
-  id: "@omadia/channel-imessage" # === package.json "name"
+  id: "@idaria/channel-imessage" # === package.json "name"
   kind: "channel"
   domain: "imessage"
   name: "iMessage"
-  version: "0.5.0" # === package.json "version"
-  # Every text an operator sees is an { en, de } map (byte5ai/omadia#1401). A
+  version: "0.6.0" # === package.json "version"
+  # Every text an operator sees is an { en, de } map (byte5ai/idaria#1401). A
   # bare string would be read as English and shown as written in every UI
   # language.
   description:
@@ -24,21 +24,21 @@ identity:
     de: "iMessage-Channel via Sendblue REST-API; routet iMessage-Chats an deine Agenten. Nutzer wählen ihren Agenten mit /agent <Name>; Auswahlfragen kommen als nummerierte Liste und werden per Nummer beantwortet."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
-  homepage: "https://github.com/byte5ai/omadia-channel-imessage"
+  homepage: "https://github.com/byte5ai/idaria-channel-imessage"
   icon: "./assets/icon.svg"
   categories:
     - "communication"
 
-# compat.core is checked against the host's @omadia/plugin-api version. The
+# compat.core is checked against the host's @idaria/plugin-api version. The
 # floor is a PLACEHOLDER (>=1.75.0) for the first release that carries the
-# agents-as-colleagues contract (byte5ai/omadia#2042): the channel resolver
+# agents-as-colleagues contract (byte5ai/idaria#2042): the channel resolver
 # answers `bound` or `reject` (never a fallback) with the agent's speaker
 # before the answer, `/agent` is carried out by the resolver's ChatAgent, and
 # the principal is the SDK's channelUserPrincipal. It also covers the older
-# floor, permissions.public_paths for channel plugins (byte5ai/omadia#1616):
+# floor, permissions.public_paths for channel plugins (byte5ai/idaria#1616):
 # on an older host the public routes below could be declared but never served,
 # so every Sendblue delivery would answer 401. The parent session sets the
 # final floor when the kernel lands; refusing the install on an older host is
@@ -51,7 +51,7 @@ depends_on: []
 
 # ---------------------------------------------------------------------------
 # Kernel capabilities consumed via ctx.services. The kernel's service gate
-# (omadia#838) rejects any ctx.services.get(<name>) whose name is not declared
+# (idaria#838) rejects any ctx.services.get(<name>) whose name is not declared
 # here, so the list must mirror what plugin.ts actually resolves:
 #   chatAgent                — hard; ONLY the single orchestrator of a host without
 #                              a channel resolver. With a resolver (S1) every turn,
@@ -118,7 +118,7 @@ setup:
       header.
 
       ### 4. Grant the public path
-      Sendblue and the people tapping an answer link have no omadia login, so
+      Sendblue and the people tapping an answer link have no idaria login, so
       this plugin asks to serve `/api/imessage` without an operator session.
       The install dialog asks for that grant; if you skipped it, open the
       plugin page → **Grants** and grant `/api/imessage`. Until you do, every
@@ -127,14 +127,14 @@ setup:
       (webhook secret, single-use answer-link token).
 
       ### 5. Answer links (optional, currently inactive)
-      > Answer links are only sent where omadia's decoration registry declares
+      > Answer links are only sent where idaria's decoration registry declares
       > the choice affordance for iMessage. It does not yet, so a choice
       > arrives as a numbered list answered by number and the link is not sent.
-      > The setting below takes effect once omadia declares it.
+      > The setting below takes effect once idaria declares it.
 
       iMessage cannot render choice buttons. When you set **Public base URL**
-      (the public HTTPS origin of this Omadia instance, e.g.
-      `https://omadia.example.com`), an answer with a choice card additionally
+      (the public HTTPS origin of this idaria instance, e.g.
+      `https://idaria.example.com`), an answer with a choice card additionally
       carries a link: it opens a selection page in the browser and the pick
       flows back into the same iMessage
       conversation. Leave the field empty to disable — choices then degrade to
@@ -194,7 +194,7 @@ setup:
 
       ### 4. Öffentlichen Pfad freigeben
       Sendblue und die Personen, die einen Antwort-Link antippen, haben keinen
-      omadia-Login. Das Plugin bittet deshalb darum, `/api/imessage` ohne
+      idaria-Login. Das Plugin bittet deshalb darum, `/api/imessage` ohne
       Operator-Sitzung ausliefern zu dürfen. Der Installationsdialog fragt
       diese Freigabe ab; wurde sie übersprungen, öffne die Plugin-Seite →
       **Freigaben** und gib `/api/imessage` frei. Bis dahin ist keine Route
@@ -203,15 +203,15 @@ setup:
       (Webhook-Secret, einmalig gültiges Antwort-Link-Token).
 
       ### 5. Antwort-Links (optional, derzeit inaktiv)
-      > Antwort-Links werden nur gesendet, wo omadias Dekorations-Registry die
+      > Antwort-Links werden nur gesendet, wo idarias Dekorations-Registry die
       > Auswahl-Affordance für iMessage deklariert. Das tut sie noch nicht:
       > Eine Auswahl kommt als nummerierte Liste, beantwortet per Nummer, und
       > der Link wird nicht gesendet. Die Einstellung unten greift, sobald
-      > omadia es deklariert.
+      > idaria es deklariert.
 
       iMessage kann keine Auswahl-Buttons darstellen. Wenn du die **Öffentliche
-      Basis-URL** setzt (der öffentliche HTTPS-Origin dieser Omadia-Instanz,
-      z.B. `https://omadia.example.com`), enthält eine Antwort mit
+      Basis-URL** setzt (der öffentliche HTTPS-Origin dieser idaria-Instanz,
+      z.B. `https://idaria.example.com`), enthält eine Antwort mit
       Auswahlfrage zusätzlich einen Link: Er öffnet eine Auswahlseite im
       Browser und die Auswahl fließt zurück
       in dieselbe iMessage-Unterhaltung. Feld leer lassen = deaktiviert —
@@ -322,8 +322,8 @@ setup:
         en: "Public base URL (optional)"
         de: "Öffentliche Basis-URL (optional)"
       help:
-        en: "Public HTTPS origin of this omadia instance (e.g. https://omadia.example.com). Enables answer links for choice questions: the pick happens on a web page instead of a text reply. Empty = disabled."
-        de: "Öffentlicher HTTPS-Origin dieser Omadia-Instanz (z.B. https://omadia.example.com). Aktiviert Antwort-Links für Auswahlfragen: Auswahl per Web-Seite/App statt Text-Antwort. Leer = deaktiviert."
+        en: "Public HTTPS origin of this idaria instance (e.g. https://idaria.example.com). Enables answer links for choice questions: the pick happens on a web page instead of a text reply. Empty = disabled."
+        de: "Öffentlicher HTTPS-Origin dieser idaria-Instanz (z.B. https://idaria.example.com). Aktiviert Antwort-Links für Auswahlfragen: Auswahl per Web-Seite/App statt Text-Antwort. Leer = deaktiviert."
       required: false
       default: ""
 
@@ -390,7 +390,7 @@ admin_ui_path: "/api/imessage-channel/admin/index.html"
 #
 # channel_type: declared here for documentation/forward-compat. NOTE: the
 # current host manifestLoader (extractChannelBlock) does not yet copy this
-# field into the catalog, and the id "@omadia/channel-imessage" has no dot
+# field into the catalog, and the id "@idaria/channel-imessage" has no dot
 # segments to derive "imessage" from — so the plugin ALSO sets
 # turn.channelType = 'imessage' explicitly on every IncomingTurn, which is
 # authoritative for US7 binding routing either way.

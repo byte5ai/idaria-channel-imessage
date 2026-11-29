@@ -5,7 +5,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 
 import express from 'express';
 
-import type { OutgoingChoiceCard } from '@omadia/channel-sdk';
+import type { OutgoingChoiceCard } from '@idaria/channel-sdk';
 
 import { AnswerStore, type AnswerEntry } from '../src/answerStore.js';
 import { createAnswersRouter, maskPhone } from '../src/answersRouter.js';
@@ -39,7 +39,7 @@ before(async () => {
     createAnswersRouter({
       store,
       routePrefix: '/api/imessage',
-      publicBaseUrl: 'https://omadia.example.com/',
+      publicBaseUrl: 'https://idaria.example.com/',
       ogAssetsPath: path.resolve(process.cwd(), 'assets/og'),
       log: () => undefined,
       onReply: async (entry, option) => {
@@ -70,8 +70,8 @@ describe('GET /a/:token (fallback page)', () => {
     assert.ok(html.includes('Welcher &lt;Slot&gt; &amp; wann?'), 'question escaped');
     assert.ok(!html.includes('<Slot>'), 'no raw HTML injection');
     assert.ok(html.includes('Di 10:00'));
-    // no app handoff yet — the page must not advertise a dead omadia:// link
-    assert.ok(!html.includes('omadia://'), 'no app-handoff button');
+    // no app handoff yet — the page must not advertise a dead idaria:// link
+    assert.ok(!html.includes('idaria://'), 'no app-handoff button');
     assert.equal(entry.state, 'open', 'GET must never answer the question');
   });
 
@@ -230,13 +230,13 @@ describe('GET /a/:token — link-preview (Open Graph) tags', () => {
     assert.ok(html.includes('<meta property="og:title" content="Welcher &lt;Slot&gt; &amp; wann?">'));
     assert.ok(
       html.includes(
-        `<meta property="og:url" content="https://omadia.example.com/api/imessage/a/${entry.token}">`,
+        `<meta property="og:url" content="https://idaria.example.com/api/imessage/a/${entry.token}">`,
       ),
       'og:url must be absolute and point at the page itself (trailing slash of the origin trimmed)',
     );
     assert.ok(
       html.includes(
-        '<meta property="og:image" content="https://omadia.example.com/api/imessage/a/assets/preview.jpg">',
+        '<meta property="og:image" content="https://idaria.example.com/api/imessage/a/assets/preview.jpg">',
       ),
     );
     assert.ok(html.includes('<meta property="og:image:width" content="1200">'));
@@ -256,7 +256,7 @@ describe('GET /a/:token — link-preview (Open Graph) tags', () => {
   it('serves the banner from a dot-directory (core installs under .uploaded-packages/)', async () => {
     const { mkdtempSync, mkdirSync, copyFileSync } = await import('node:fs');
     const { tmpdir } = await import('node:os');
-    const dotRoot = path.join(mkdtempSync(path.join(tmpdir(), 'omadia-')), '.uploaded-packages', 'og');
+    const dotRoot = path.join(mkdtempSync(path.join(tmpdir(), 'idaria-')), '.uploaded-packages', 'og');
     mkdirSync(dotRoot, { recursive: true });
     copyFileSync(path.resolve(process.cwd(), 'assets/og/preview.jpg'), path.join(dotRoot, 'preview.jpg'));
 
@@ -266,7 +266,7 @@ describe('GET /a/:token — link-preview (Open Graph) tags', () => {
       createAnswersRouter({
         store: new AnswerStore({ ttlMs: HOUR, now: () => nowMs }),
         routePrefix: '/api/imessage',
-        publicBaseUrl: 'https://omadia.example.com',
+        publicBaseUrl: 'https://idaria.example.com',
         ogAssetsPath: dotRoot,
         log: () => undefined,
         onReply: async () => undefined,

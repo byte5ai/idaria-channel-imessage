@@ -1,5 +1,5 @@
 /**
- * Triggers and routines on iMessage (spec 2042 §5.12, omadia#1086).
+ * Triggers and routines on iMessage (spec 2042 §5.12, idaria#1086).
  *
  * Two halves of one delivery path:
  *
@@ -16,8 +16,8 @@
  *    refused, never sent to.
  */
 
-import { isNoReply, type SpeakerHistoryStore } from '@omadia/channel-sdk';
-import type { RoutinesIntegration, RoutineTurnRunner } from '@omadia/plugin-api';
+import { isNoReply, type SpeakerHistoryStore } from '@idaria/channel-sdk';
+import type { RoutinesIntegration, RoutineTurnRunner } from '@idaria/plugin-api';
 
 import { agentAnswer, emitAnswer, systemAnswer } from './emit.js';
 import type { DecorationGate } from './renderer.js';

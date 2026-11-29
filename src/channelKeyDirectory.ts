@@ -1,4 +1,4 @@
-import type { ChannelKeyDirectory } from '@omadia/channel-sdk';
+import type { ChannelKeyDirectory } from '@idaria/channel-sdk';
 
 /**
  * Channel-key directory contribution for the operator channels dashboard

@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { AgentSpeaker, ChatAgent } from '@omadia/channel-sdk';
+import type { AgentSpeaker, ChatAgent } from '@idaria/channel-sdk';
 
 import {
   numberFromPrincipal,
@@ -149,7 +149,7 @@ describe('resolveAgentForTurn — bound or reject, never a fallback', () => {
 
 describe('principalFor', () => {
   it('is the SDK channelUserPrincipal of the custom kind, lowercase', async () => {
-    const sdk = await import('@omadia/channel-sdk');
+    const sdk = await import('@idaria/channel-sdk');
     const number = ' +491701234567 ';
     assert.equal(principalFor(number), sdk.channelUserPrincipal({ kind: 'custom', id: '+491701234567' }));
     assert.equal(principalFor(number), 'user:custom:+491701234567');
@@ -157,7 +157,7 @@ describe('principalFor', () => {
   });
 
   it('agrees with the principal the kernel derives from the turn userRef', async () => {
-    const sdk = await import('@omadia/channel-sdk');
+    const sdk = await import('@idaria/channel-sdk');
     assert.equal(principalFor('+491701234567'), sdk.turnPrincipal({ kind: 'custom', id: '+491701234567' }));
   });
 

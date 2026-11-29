@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { OutgoingChoiceCard } from '@omadia/channel-sdk';
+import type { OutgoingChoiceCard } from '@idaria/channel-sdk';
 
 import { AnswerStore } from '../src/answerStore.js';
 

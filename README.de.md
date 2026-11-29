@@ -1,20 +1,20 @@
 <div align="center">
 
-# @omadia/channel-imessage
+# @idaria/channel-imessage
 
-### Sprich mit deinen omadia-Agenten aus iMessage.
+### Sprich mit deinen idaria-Agenten aus iMessage.
 
-Ein omadia-Channel-Plugin, das Apple iMessage über die
+Ein idaria-Channel-Plugin, das Apple iMessage über die
 [Sendblue](https://sendblue.com)-REST-API mit deinem Agenten-Team verbindet.
 Eingehende Nachrichten kommen per Webhook an, Antworten gehen über Sendblues
 send-message-Endpoint zurück.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![Built for omadia](https://img.shields.io/badge/built%20for-omadia-2496ED.svg)](https://github.com/byte5ai/omadia)
+[![Built for idaria](https://img.shields.io/badge/built%20for-idaria-2496ED.svg)](https://github.com/byte5ai/idaria)
 [![TypeScript](https://img.shields.io/badge/built%20with-TypeScript-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-[**Haupt-Repo**](https://github.com/byte5ai/omadia) ·
-[**Website**](https://omadia.ai) · [**Plugin-Hub**](https://hub.omadia.ai) ·
+[**Haupt-Repo**](https://github.com/byte5ai/idaria) ·
+[**Website**](https://idaria.ai) · [**Plugin-Hub**](https://hub.idaria.ai) ·
 [**Was es kann**](#was-es-kann) · [**Installation**](#installation)
 
 🇬🇧 This guide is also available [in English](./README.md).
@@ -23,16 +23,16 @@ send-message-Endpoint zurück.
 
 ---
 
-omadia ist ein selbst-hostbares agentisches OS: stelle Multi-Agent-Teams aus
+idaria ist ein selbst-hostbares agentisches OS: stelle Multi-Agent-Teams aus
 signierten Plugins zusammen, betreibe sie auf der eigenen Maschine und erhalte
 für jede Aktion eine nachvollziehbare Spur. Dieses Plugin macht diese Agenten
 aus iMessage erreichbar. Haupt-Repo:
-[byte5ai/omadia](https://github.com/byte5ai/omadia).
+[byte5ai/idaria](https://github.com/byte5ai/idaria).
 
 ## Was es kann
 
 Verbindet iMessage über Sendblue — einen gehosteten iMessage-Relay mit REST-API
-— mit omadia. Einzelchats an deine Sendblue-Line werden in den
+— mit idaria. Einzelchats an deine Sendblue-Line werden in den
 deine Agenten geleitet, und die Antwort kommt im selben Chat zurück (mit
 Best-Effort-Tipp-Indikator, während der Agent nachdenkt). Den Zugriff kannst du
 mit einer Nummern-Allowlist begrenzen. Gruppenchats werden in v1 nicht
@@ -41,9 +41,9 @@ unterstützt und verworfen.
 > ⚠️ **Hinweis:** Apple bietet keine öffentliche iMessage-API — Sendblue ist
 > eine inoffizielle Anbindung, die Kontinuität hängt also vom Provider ab.
 
-## So funktioniert es in omadia
+## So funktioniert es in idaria
 
-Ein Channel-Plugin (`kind: channel`). Der omadia-Kernel aktiviert es aus der
+Ein Channel-Plugin (`kind: channel`). Der idaria-Kernel aktiviert es aus der
 `manifest.yaml` und ruft das exportierte `activate(ctx, core)` auf. Das Plugin
 mountet über `ctx.routes.register` mit `auth: 'custom'` einen öffentlichen
 Webhook unter
@@ -52,8 +52,8 @@ Webhook unter
 POST /api/imessage/webhook/:token
 ```
 
-Sendblue hat keinen omadia-Login. Das Manifest deklariert deshalb
-`/api/imessage` unter `permissions.public_paths`; omadia liefert dieses Präfix
+Sendblue hat keinen idaria-Login. Das Manifest deklariert deshalb
+`/api/imessage` unter `permissions.public_paths`; idaria liefert dieses Präfix
 erst dann ohne Operator-Sitzung aus, wenn der Operator es freigegeben hat (siehe
 [Installation](#installation)).
 
@@ -69,8 +69,8 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
 
 ## Installation
 
-1. Installiere über den [Plugin-Hub](https://hub.omadia.ai) in der
-   omadia-Admin-UI (Store, Upload), oder lade das gebaute ZIP direkt hoch.
+1. Installiere über den [Plugin-Hub](https://hub.idaria.ai) in der
+   idaria-Admin-UI (Store, Upload), oder lade das gebaute ZIP direkt hoch.
 2. Lege ein [Sendblue](https://sendblue.com)-Konto an, notiere deine Line-Nummer
    (E.164) und kopiere **API Key ID** / **API Secret Key** aus dem Dashboard.
 3. Generiere selbst ein langes Zufallstoken als Webhook-Secret (z.B.
@@ -89,7 +89,7 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
    Sendblue zusätzlich ein Webhook-Secret-Feld an, trage dort dasselbe Token
    ein.
 
-**Host-Version:** Benötigt einen omadia-Host mit `@omadia/plugin-api` 1.47.0
+**Host-Version:** Benötigt einen idaria-Host mit `@idaria/plugin-api` 1.47.0
 oder neuer (`compat.core` im Manifest). Ältere Hosts liefern die öffentlichen
 Pfade eines Channel-Plugins nicht aus; sie lehnen die Installation ab, statt
 jeden Webhook mit 401 zu beantworten.
@@ -109,13 +109,13 @@ die API sie erreichen darf.
 | `api_base_url`            | Default `https://api.sendblue.co` (send-message).                     |
 | `api_v2_base_url`         | Default `https://api.sendblue.com` (Tipp-Indikator — beachte `.com`). |
 | `allowlist`               | Optionale komma-getrennte E.164-Nummern; leer = alle erlaubt.         |
-| `public_base_url`         | Optionaler öffentlicher HTTPS-Origin der omadia-Instanz. Aktiviert **Antwort-Links** (siehe unten); leer = deaktiviert. |
+| `public_base_url`         | Optionaler öffentlicher HTTPS-Origin der idaria-Instanz. Aktiviert **Antwort-Links** (siehe unten); leer = deaktiviert. |
 | `answer_link_ttl_hours`   | Wie lange ein Antwort-Link beantwortbar bleibt. Default `24`. Siehe State-Hinweis unten — die TTL ist eine Obergrenze, keine Zusage. |
 
 ## Antwort-Links (interaktive Auswahlfragen)
 
-> **Inaktiv, bis omadia es deklariert.** Seit 0.4.0 muss jedes Element, das der
-> Channel um eine Antwort legt, in omadias Dekorations-Registry deklariert sein.
+> **Inaktiv, bis idaria es deklariert.** Seit 0.4.0 muss jedes Element, das der
+> Channel um eine Antwort legt, in idarias Dekorations-Registry deklariert sein.
 > Der Registry-Eintrag `decision_card` (die Auswahl-Affordance) listet `teams`
 > und `web` als Channels, nicht `imessage`; der Link wird daher vorerst **nicht
 > gesendet**, eine Auswahlkarte kommt als nummerierte Liste an, und eine Antwort
@@ -146,7 +146,7 @@ also nie „antworten“.
 Nach der Auswahl ersetzt die Seite die Frage durch eine Bestätigung und bietet
 einen `sms:`-Link auf die konfigurierte `from_number` an — den Thread, in dem
 die Antwort ankommt. Der User wird also zurück in die Unterhaltung geführt statt
-im Browser zu stranden. Die Seite folgt der Lume-Designsprache von omadia; die
+im Browser zu stranden. Die Seite folgt der Lume-Designsprache von idaria; die
 **Design-Tokens** (Farben, Abstände, Typografie) sind als Kopie in die Datei
 eingebettet, weil sie ohne externe Assets ausgeliefert wird.
 
@@ -173,7 +173,7 @@ betreiben.
 URL enthält — iMessage macht aus einem Link nur dann eine Preview-Card, wenn die
 Nachricht ausschließlich aus der URL besteht. Die Fallback-Seite liefert
 `og:title` (die Frage), `og:url` und ein statisches `og:image`-Banner, die
-Card zeigt also die Frage über einem Omadia-Banner. Ob die Card tatsächlich
+Card zeigt also die Frage über einem idaria-Banner. Ob die Card tatsächlich
 erscheint, hängt davon ab, ob der sendende Relay die Preview erzeugt (oder das
 Empfänger-Gerät sie nachlädt); die Text-Bubble bleibt in jedem Fall vollständig.
 
@@ -203,7 +203,7 @@ könnte also eine Line je Agent betreiben. Dieses tut es nicht, weil:
 - Sessions, Antwort-Links und Allowlist heute auf der Absender-Nummer beruhen;
   eine zweite Line braucht einen neuen Unterhaltungs-Key (Line + Absender),
   sonst teilten zwei Agenten einen Chatverlauf;
-- omadia noch keinen Vertrag für „diese Line **ist** die Identität jenes
+- idaria noch keinen Vertrag für „diese Line **ist** die Identität jenes
   Agenten, vor der Auswahl eines Nutzers“ hat (siehe offene Fragen im
   0.4.0-PR).
 
@@ -216,7 +216,7 @@ Stattdessen wählt der Nutzer den Agenten per Text, im 1:1-Chat:
 ```
 
 iMessage hat keine nativen Bot-Commands, das Plugin parst diese Eingaben daher
-**nicht**: Die Nachricht geht unverändert an omadia, der ChatAgent, den omadias
+**nicht**: Die Nachricht geht unverändert an idaria, der ChatAgent, den idarias
 Channel-Resolver liefert, führt den Befehl aus (er speichert die Auswahl des
 Nutzers oder listet die Agenten) und antwortet mit einer kurzen System-Notiz.
 Ein leeres `/agent` löscht die Auswahl; die Liste zeigt `/agents`. Das gilt auch
@@ -227,10 +227,10 @@ diesem Nutzer in iMessage zur Verfügung stehen.
 Der Absender wird über den SDK-Principal `user:custom:<Nummer>` identifiziert
 (z. B. `user:custom:+491701234567`), die eine Form, die jeder Channel nutzt;
 zwei Personen, die dieselbe Line anschreiben, behalten so je ihren Agenten, auch
-nach einem Neustart (die Auswahl liegt in omadia, nicht in diesem Plugin). Die
+nach einem Neustart (die Auswahl liegt in idaria, nicht in diesem Plugin). Die
 Art ist `custom`, der Platz, den das Channel-SDK für Channels außerhalb seiner
 geschlossenen Liste bietet, weil der `userRef` des Turns sie nutzen muss und
-omadia daraus anderswo denselben Principal ableitet. Es hängt keine E-Mail-Adresse
+idaria daraus anderswo denselben Principal ableitet. Es hängt keine E-Mail-Adresse
 dran: Sendblue nennt eine Telefonnummer, nie eine verifizierte E-Mail.
 
 ### Wie eine Antwort aussieht
@@ -244,13 +244,13 @@ Klartext, so wie ein Kollege schreibt:
   viel tragen, nie eine zu wenig);
 - ein vom Agenten befragter Kollege erscheint als schlichter Absatz
   `Mira: ...`;
-- eine Meldung von omadia selbst (Agent deaktiviert, für dich nicht verfügbar,
+- eine Meldung von idaria selbst (Agent deaktiviert, für dich nicht verfügbar,
   ...) ist ein eigener Text, nie unter dem Namen eines Agenten;
 - eine Auswahl ist eine nummerierte Liste; die Antwort mit der Nummer
   beantwortet sie;
 - die KI-Kennzeichnung ist Teil des Textes, wie es die Häufigkeits-Einstellung
   des Betreibers vorgibt. Keine Folgefragen-Listen, Prüf-Badges, Quellen-Chips
-  oder „Kürzer / Mehr Details“; die Details bleiben in omadia und lassen sich in
+  oder „Kürzer / Mehr Details“; die Details bleiben in idaria und lassen sich in
   Worten erfragen.
 
 Bei längerer Arbeit zeigt der Agent den Tippindikator, sagt nach etwa 8
@@ -276,21 +276,21 @@ keinen Roster-Provider. Agenten arbeiten nur in 1:1-Chats.
 
 Das Plugin trägt die konfigurierte Line ins Operator-Channels-Dashboard ein
 (`GET /api/v1/operator/channels`) — die Line ist damit ein auswählbarer
-Binding-Key. Pro Turn fragt das Plugin omadias Channel-Resolver zuerst mit der
+Binding-Key. Pro Turn fragt das Plugin idarias Channel-Resolver zuerst mit der
 Absender-Nummer, dann mit der Line und gibt den Principal des Absenders mit.
 Der Resolver antwortet `bound` oder `reject`; es gibt keinen Fallback-Agenten.
 Der erste Key, der bindet, entscheidet. Die eigene Auswahl eines Nutzers
 (`/agent`), ein Binding und die Default-Agent-Tabelle wendet der Resolver je Key
 an. Darf der angesprochene oder gebundene Agent die Unterhaltung nicht bedienen
 (deaktiviert, gelöscht, für den Absender nicht verfügbar), erhält der Absender
-omadias System-Notiz mit dem Namen des Agenten, und kein anderer Agent antwortet
+idarias System-Notiz mit dem Namen des Agenten, und kein anderer Agent antwortet
 an seiner Stelle: Dieses Reject beendet die Suche. Spricht gar nichts einen
 Agenten an, erfährt der Absender, dass kein Agent zugewiesen ist (vorher wird
 noch der Line-Key versucht). Bei einem Reject läuft kein Agent; es geht nur eine
 `system`-Nachricht raus, nie Worte eines Agenten. Auf einem Host ohne
 Multi-Agent-Registry beantwortet dessen einzige Agent-Runtime jede Unterhaltung.
 
-**Auswahlschlüssel.** omadia hängt eine Agentenauswahl an den engsten
+**Auswahlschlüssel.** idaria hängt eine Agentenauswahl an den engsten
 Gesprächsschlüssel des Turns (der `channelKey` des Resolve-Aufrufs) plus den
 Principal des Absenders. In einem iMessage-Chat ist das die **Absender-Nummer**:
 sie ist das Gespräch und wird als Erstes übergeben, die `/agent`-Auswahl eines
@@ -299,7 +299,7 @@ ist der zweite Key, weil das Channel-Verzeichnis sie als Binding-Key listet.
 Rangfolge:
 
 1. der Absender-Key: Auswahl, dann Binding, dann Default-Agent-Tabelle (von
-   omadia je Key angewandt); ein `bound` hier ist endgültig;
+   idaria je Key angewandt); ein `bound` hier ist endgültig;
 2. der Line-Key, nur wenn der Absender-Key ohne Agentennennung abgelehnt hat.
 
 Folge: Ein Default-Agent-Eintrag, der für den Absender-Key einen Agenten nennt,
@@ -312,7 +312,7 @@ Das Plugin fällt nie auf den einzelnen `chatAgent@1`-Agent-Runtime zurück, sol
 ein Resolver veröffentlicht ist, auch nicht nach einer Ablehnung: Jeder Turn
 nutzt den ChatAgent des Resolve-Ergebnisses. Nur ein Host ohne Resolver (keine
 Multi-Agent-Registry) nutzt den Singleton. Es wird keine Sprache an den Resolver
-übergeben: Sendblue meldet die Sprache der Person nicht, omadias Notices kommen
+übergeben: Sendblue meldet die Sprache der Person nicht, idarias Notices kommen
 daher in seinem Standard.
 
 ## Proaktive Nachrichten, Umfragen und Fragekarten
@@ -323,25 +323,25 @@ Klartext liefern (Anhänge gehen als Linkzeilen raus, es gibt keine ausgehenden
 Medien; ein Principal wird als `user:custom:<Nummer>` angesprochen; Nummern
 außerhalb der `allowlist` werden als nicht erlaubt abgelehnt). Sie deklarieren
 **keine** Umfragen, Karten, das Senden „als eigene Identität eines Agenten“ (alle
-Agenten teilen die Sendblue-Line, omadia lehnt so ein Senden ab), Erwähnungen und
+Agenten teilen die Sendblue-Line, idaria lehnt so ein Senden ab), Erwähnungen und
 kein KI-Label.
 
 Eine Umfrage oder Fragekarte braucht in diesem Plugin keinen Code. iMessage kann
-keine Karte darstellen, also postet omadia sie selbst als nummerierten Text über
+keine Karte darstellen, also postet idaria sie selbst als nummerierten Text über
 den Conversation-Send, merkt sich die offene Frage und macht aus einer passenden
 getippten Antwort (`2`, `1,3`, `Ja`, ...) das typisierte `card_answer`,
-deterministisch und ohne Modell. Dafür muss omadia die Antwort sehen: Das Plugin
+deterministisch und ohne Modell. Dafür muss idaria die Antwort sehen: Das Plugin
 meldet jede angenommene eingehende Nachricht als `created`-Konversationsnachricht
 (direkt, `addressedToBot: true`, weil jede iMessage eine Direktnachricht an die
 Line ist, Autor ist die von Sendblue genannte Nummer). Sendblue liefert keine
 Reply-to-Nachrichten-ID, `replyToMessageId` wird also nie gesetzt; bei genau einer
 offenen Frage in der Unterhaltung reicht die adressierte Antwort. Das Plugin meldet die Nachricht mit
 `reportConversationMessage` und wartet auf das Urteil des Kernels, bevor es einen
-Turn startet: Hat omadia die Nachricht als getippte Antwort genommen
+Turn startet: Hat idaria die Nachricht als getippte Antwort genommen
 (`answeredCard`), startet **kein Turn** (keine Bestätigung, keine Agentenantwort;
 der Agent antwortet nicht zusätzlich auf „2“). Das Warten ist auf 1,5 s begrenzt:
 Ein langsamer oder fehlschlagender Report heißt „nicht verbraucht“, und der Turn
-läuft. Liest omadia alle Nachrichten einer Unterhaltung selbst
+läuft. Liest idaria alle Nachrichten einer Unterhaltung selbst
 (`conversationDelivery` ist `all`), ist das Event der einzige Weg und es startet
 kein Turn. Auf einem Kernel ohne `reportConversationMessage` wird die Nachricht
 ohne Warten gemeldet und der Turn läuft wie bisher.
@@ -360,7 +360,7 @@ Ein Agent kann dir in einem iMessage-Chat eine Erinnerung, einen Trigger oder ei
 
 Behandle den Channel als **Opt-in**: aktiviere ihn bewusst, informiere die
 Personen, die die Line anschreiben, dass ein Relay-Provider die Inhalte
-verarbeitet, und halte den Kreis mit der `allowlist` explizit. omadias
+verarbeitet, und halte den Kreis mit der `allowlist` explizit. idarias
 Outbound-Privacy-Guard-Maskierung greift bei iMessage genau wie bei jedem
 anderen externen Channel — sie läuft im Antwort-Pfad der Agent-Runtime, bevor
 dieses Plugin rendert und sendet.
@@ -378,15 +378,15 @@ Nachrichteninhalt, den sie repräsentiert.
 
 ```bash
 npm install         # nur Dev-Deps — das Plugin hat null Runtime-Deps
-npm run typecheck   # tsc --noEmit (braucht den benachbarten omadia-Checkout, siehe unten)
+npm run typecheck   # tsc --noEmit (braucht den benachbarten idaria-Checkout, siehe unten)
 npm test            # node:test-Suite — Unit-Tests + Mocked-Webhook-Integrationstests
 npm run build       # esbuild-Bundle → dist/plugin.js, dann Zip in out/
 ```
 
-`@omadia/channel-sdk` und `@omadia/plugin-api` stellt der omadia-Host zur
+`@idaria/channel-sdk` und `@idaria/plugin-api` stellt der idaria-Host zur
 Laufzeit bereit (Peer-Deps, werden hier nie installiert). Für den Typecheck
 (und das Test-Bundle) werden sie aus einem benachbarten Checkout unter
-`../omadia/middleware/packages/*/dist` aufgelöst — baue diese Package-Dists
+`../idaria/middleware/packages/*/dist` aufgelöst — baue diese Package-Dists
 zuerst (`npm run build` im jeweiligen Package).
 
 Die Test-Suite (`tests/`) deckt den Markdown-Degradation-Renderer, die

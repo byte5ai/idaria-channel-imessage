@@ -6,7 +6,7 @@ import {
   type OutgoingInteractive,
   type SemanticAnswer,
   type SpeakerHistoryStore,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /** The channel type the decoration registry knows this channel by. */
 export const CHANNEL_TYPE = 'imessage';

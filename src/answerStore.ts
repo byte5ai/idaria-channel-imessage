@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-import type { OutgoingChoiceCard } from '@omadia/channel-sdk';
+import type { OutgoingChoiceCard } from '@idaria/channel-sdk';
 
 /**
  * In-memory store for answer-link tokens (Phase 1 of the deep-link concept).
