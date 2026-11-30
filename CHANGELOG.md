@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.1 - 2026-11-30
 
 - The link-preview banner `assets/og/preview.jpg` (and its source `assets/og/preview-source.svg`) now shows the idaria brand: mark and Archivo wordmark in ink on the light ground, same layout as the website og image. Text and size (1200×630) are unchanged apart from the tagline. The banner ships inside the plugin zip, so installs see it only after the next version is published.
 

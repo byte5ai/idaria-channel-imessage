@@ -15,7 +15,7 @@ identity:
   kind: "channel"
   domain: "imessage"
   name: "iMessage"
-  version: "0.6.0" # === package.json "version"
+  version: "0.6.1" # === package.json "version"
   # Every text an operator sees is an { en, de } map (byte5ai/idaria#1401). A
   # bare string would be read as English and shown as written in every UI
   # language.
