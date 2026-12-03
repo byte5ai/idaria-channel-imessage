@@ -317,7 +317,7 @@ npm test            # node:test suite — unit tests + mocked-webhook integratio
 npm run build       # esbuild bundle → dist/plugin.js, then zip in out/
 ```
 
-`@idaria/channel-sdk` and `@idaria/plugin-api` are provided by the idaria host at runtime (peer deps, never installed here). For the typecheck (and the test bundle) they are resolved from an adjacent checkout at `../idaria/middleware/packages/*/dist` — build those package dists first (`npm run build` inside each package).
+`@idaria/channel-sdk` and `@idaria/plugin-api` are provided by the idaria host at runtime (peer deps, never installed here). For the typecheck (and the test bundle) they are resolved from an adjacent built core checkout at `../odoo-bot/middleware/packages/*/dist`. Set it up with `node <core>/scripts/plugin-sdk-setup.mjs --link <dir holding the plugin checkouts>` (script from byte5ai/idaria), which builds the core in `~/.idaria/plugin-sdk` and links it as `../odoo-bot`.
 
 The test suite (`tests/`) covers the markdown-degradation renderer, webhook auth (timing-safe secret, 401 path), inbound filtering (allowlist, dedupe, group drop), the answer-link store/routes, and a full mocked-webhook integration pass (Sendblue stubbed, agent runtime scripted) — no live Sendblue account needed.
 

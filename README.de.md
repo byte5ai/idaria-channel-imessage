@@ -385,9 +385,12 @@ npm run build       # esbuild-Bundle → dist/plugin.js, dann Zip in out/
 
 `@idaria/channel-sdk` und `@idaria/plugin-api` stellt der idaria-Host zur
 Laufzeit bereit (Peer-Deps, werden hier nie installiert). Für den Typecheck
-(und das Test-Bundle) werden sie aus einem benachbarten Checkout unter
-`../idaria/middleware/packages/*/dist` aufgelöst — baue diese Package-Dists
-zuerst (`npm run build` im jeweiligen Package).
+(und das Test-Bundle) werden sie aus einem benachbarten, gebauten
+Core-Checkout unter `../odoo-bot/middleware/packages/*/dist` aufgelöst.
+Einrichten mit
+`node <core>/scripts/plugin-sdk-setup.mjs --link <Ordner mit den Plugin-Checkouts>`
+(Skript aus byte5ai/idaria); es baut den Core in `~/.idaria/plugin-sdk` und
+verlinkt ihn als `../odoo-bot`.
 
 Die Test-Suite (`tests/`) deckt den Markdown-Degradation-Renderer, die
 Webhook-Authentifizierung (timing-sicheres Secret, 401-Pfad), das
