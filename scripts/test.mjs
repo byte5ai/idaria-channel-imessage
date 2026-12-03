@@ -9,7 +9,7 @@
  * `@idaria/channel-sdk` is aliased to the adjacent idaria checkout's built
  * dist (same source the tsconfig `paths` typecheck uses) because plugin.ts
  * imports runtime values from it (isNoReply, getChatAgent). Build it first:
- * `npm run build` in `../idaria/middleware/packages/harness-channel-sdk`.
+ * `npm run build` in `../odoo-bot/middleware/packages/harness-channel-sdk`.
  * `@idaria/plugin-api` is aliased the same way (the SDK dist imports it).
  */
 
@@ -29,7 +29,7 @@ const outDir = join(pkgRoot, '.test-build');
 // the suite also runs against a kernel worktree that lives elsewhere.
 const channelSdkDist =
   process.env.IDARIA_CHANNEL_SDK_DIST ??
-  resolve(pkgRoot, '../idaria/middleware/packages/harness-channel-sdk/dist/index.js');
+  resolve(pkgRoot, '../odoo-bot/middleware/packages/harness-channel-sdk/dist/index.js');
 // The channel SDK re-exports runtime values from plugin-api (speaker, cards),
 // so its dist needs plugin-api resolvable too; it sits next to the SDK package.
 const pluginApiDist =
@@ -38,7 +38,7 @@ const pluginApiDist =
 if (!existsSync(channelSdkDist)) {
   console.error(
     `@idaria/channel-sdk dist not found at ${channelSdkDist}\n` +
-      'Build it first: npm run build in ../idaria/middleware/packages/harness-channel-sdk',
+      'Build it first: npm run build in ../odoo-bot/middleware/packages/harness-channel-sdk',
   );
   process.exit(1);
 }
