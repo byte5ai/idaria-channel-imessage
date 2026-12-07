@@ -416,7 +416,7 @@ describe('renderAnswerBubbles — degradation covers every field, not just text'
           id: 'c1',
           speaker: { kind: 'agent', agentId: 'ag-mira', slug: 'mira', displayName: 'Mira' },
           text: 'Das ist *wichtig*.',
-          status: 'delivered',
+          status: 'failed',
         },
       ],
       attachments: [{ kind: 'image', altText: '**Diagramm**', url: 'https://e.com/i.png' }],
@@ -427,7 +427,7 @@ describe('renderAnswerBubbles — degradation covers every field, not just text'
     }
     assert.ok(out.includes('Welche Variante willst du?'));
     assert.ok(out.includes('1) Option A'));
-    assert.ok(out.includes('Mira: Das ist wichtig.'));
+    assert.ok(out.includes('Das ist wichtig.'));
     assert.ok(out.includes('Diagramm: https://e.com/i.png'));
   });
 

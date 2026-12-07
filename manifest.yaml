@@ -44,7 +44,9 @@ identity:
 # final floor when the kernel lands; refusing the install on an older host is
 # the honest failure.
 compat:
-  core: ">=1.75.0 <2.0"
+  # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8); 1.120.0 is
+  # the first version on npm. (Earlier lower bound: 1.75.0.)
+  core: ">=1.120.0 <2.0"
   node: ">=20"
 
 depends_on: []

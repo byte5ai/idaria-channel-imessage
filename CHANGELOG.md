@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Build: `@idaria/plugin-api` and `@idaria/channel-sdk` from npm (exact devDependencies, ADR 0405); no idaria checkout needed. Packaging fails if the plugin-api version and the `compat.core` lower bound differ.
+- Rollout: `compat.core` is now `>=1.120.0 <2.0`, so the next release installs only on idaria core v0.271.1 or newer. idaria.byte5.net runs v0.267, so publish to the Hub only after its next deploy.
+- The `package.json` inside the ZIP carries no `devDependencies` (ADR 0405 §7).
+
 ## 0.6.1 - 2026-11-30
 
 - The link-preview banner `assets/og/preview.jpg` (and its source `assets/og/preview-source.svg`) now shows the idaria brand: mark and Archivo wordmark in ink on the light ground, same layout as the website og image. Text and size (1200×630) are unchanged apart from the tagline. The banner ships inside the plugin zip, so installs see it only after the next version is published.

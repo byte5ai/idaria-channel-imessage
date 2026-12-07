@@ -6,15 +6,12 @@
  * (already a dev dependency) transpiles each `tests/*.test.ts` into
  * `.test-build/` first, bundling the `src/` modules under test directly.
  *
- * `@idaria/channel-sdk` is aliased to the adjacent idaria checkout's built
- * dist (same source the tsconfig `paths` typecheck uses) because plugin.ts
- * imports runtime values from it (isNoReply, getChatAgent). Build it first:
- * `npm run build` in `../odoo-bot/middleware/packages/harness-channel-sdk`.
- * `@idaria/plugin-api` is aliased the same way (the SDK dist imports it).
+ * The `@idaria/*` SDK packages are bundled from node_modules (exact versions
+ * in devDependencies, ADR 0405).
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,24 +21,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const pkgRoot = resolve(here, '..');
 const testsDir = join(pkgRoot, 'tests');
 const outDir = join(pkgRoot, '.test-build');
-
-// IDARIA_CHANNEL_SDK_DIST overrides the default sibling-checkout location, so
-// the suite also runs against a kernel worktree that lives elsewhere.
-const channelSdkDist =
-  process.env.IDARIA_CHANNEL_SDK_DIST ??
-  resolve(pkgRoot, '../odoo-bot/middleware/packages/harness-channel-sdk/dist/index.js');
-// The channel SDK re-exports runtime values from plugin-api (speaker, cards),
-// so its dist needs plugin-api resolvable too; it sits next to the SDK package.
-const pluginApiDist =
-  process.env.IDARIA_PLUGIN_API_DIST ??
-  resolve(dirname(channelSdkDist), '../../plugin-api/dist/index.js');
-if (!existsSync(channelSdkDist)) {
-  console.error(
-    `@idaria/channel-sdk dist not found at ${channelSdkDist}\n` +
-      'Build it first: npm run build in ../odoo-bot/middleware/packages/harness-channel-sdk',
-  );
-  process.exit(1);
-}
 
 const entryPoints = readdirSync(testsDir)
   .filter((f) => f.endsWith('.test.ts'))
@@ -64,10 +43,6 @@ await build({
   target: 'node20',
   sourcemap: 'inline',
   logLevel: 'error',
-  alias: {
-    '@idaria/channel-sdk': channelSdkDist,
-    '@idaria/plugin-api': pluginApiDist,
-  },
   // express is a real devDependency (resolved from node_modules at runtime).
   external: ['express'],
 });

@@ -49,8 +49,8 @@ export function isAnswerLinkAdmitted(admit: DecorationGate = admitDecorations): 
  *
  * iMessage (via Sendblue) is PLAIN TEXT, so the answer is rendered by the SDK
  * reference renderer (`renderPlainAnswer`, spec 2042 §5.14): the answer text,
- * a plain name line only where INV-4 asks for one, colleagues' contributions
- * as "Mira: ...", a `system` notice as its own text, a card as numbered text.
+ * a plain name line only where INV-4 asks for one, only failure lines of
+ * colleagues (ADR 0379), a `system` notice as its own text, a card as numbered text.
  * No chips, footers, follow-up lists or disclaimers: those are not declared
  * decorations for this channel. The AI disclosure line is already part of
  * `answer.text` (the operator's `ai_disclosure_frequency`). Markdown in the

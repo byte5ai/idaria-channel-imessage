@@ -189,7 +189,8 @@ Plain text, as a colleague would write it:
   A line `Mira:` appears only when a second agent has spoken in the conversation
   or the speaker changed (the speaker history is in memory: after a restart the
   next answer may carry one line too many, never one too few);
-- a colleague consulted by the agent appears as a plain `Mira: ...` paragraph;
+- a consulted colleague's delivered contribution is not repeated; only the
+  failure line appears if the consultation did not work (ADR 0379);
 - a notice of idaria itself (agent disabled, not available to you, ...) is its
   own text, never under an agent's name;
 - a choice is a numbered list; replying with the number answers it;
@@ -311,13 +312,13 @@ tokens; treat an answer-link URL like the message content it represents.
 ## Build from source
 
 ```bash
-npm install         # dev deps only — the plugin has zero runtime deps
-npm run typecheck   # tsc --noEmit (needs the adjacent idaria checkout, see below)
+npm ci     # dev deps only — the plugin has zero runtime deps
+npm run typecheck   # tsc --noEmit
 npm test            # node:test suite — unit tests + mocked-webhook integration tests
 npm run build       # esbuild bundle → dist/plugin.js, then zip in out/
 ```
 
-`@idaria/channel-sdk` and `@idaria/plugin-api` are provided by the idaria host at runtime (peer deps, never installed here). For the typecheck (and the test bundle) they are resolved from an adjacent built core checkout at `../odoo-bot/middleware/packages/*/dist`. Set it up with `node <core>/scripts/plugin-sdk-setup.mjs --link <dir holding the plugin checkouts>` (script from byte5ai/idaria), which builds the core in `~/.idaria/plugin-sdk` and links it as `../odoo-bot`.
+`npm ci` is the whole setup: `@idaria/plugin-api` and `@idaria/channel-sdk` come from npm, pinned exactly in `devDependencies`; no idaria checkout is needed. The `@idaria/plugin-api` version is also the lower bound of `compat.core` in `manifest.yaml`; packaging fails if they differ, so raise both together. At runtime the idaria host provides these packages.
 
 The test suite (`tests/`) covers the markdown-degradation renderer, webhook auth (timing-safe secret, 401 path), inbound filtering (allowlist, dedupe, group drop), the answer-link store/routes, and a full mocked-webhook integration pass (Sendblue stubbed, agent runtime scripted) — no live Sendblue account needed.
 
