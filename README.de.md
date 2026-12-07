@@ -242,8 +242,8 @@ Klartext, so wie ein Kollege schreibt:
   Unterhaltung gesprochen hat oder der Sprecher gewechselt hat (der Verlauf
   liegt im Speicher: nach einem Neustart kann die nächste Antwort eine Zeile zu
   viel tragen, nie eine zu wenig);
-- ein vom Agenten befragter Kollege erscheint als schlichter Absatz
-  `Mira: ...`;
+- der gelieferte Beitrag eines befragten Kollegen wird nicht wiederholt; nur
+  wenn die Rückfrage scheitert, erscheint die Fehlerzeile (ADR 0379);
 - eine Meldung von idaria selbst (Agent deaktiviert, für dich nicht verfügbar,
   ...) ist ein eigener Text, nie unter dem Namen eines Agenten;
 - eine Auswahl ist eine nummerierte Liste; die Antwort mit der Nummer
@@ -377,20 +377,13 @@ Nachrichteninhalt, den sie repräsentiert.
 ## Aus dem Quellcode bauen
 
 ```bash
-npm install         # nur Dev-Deps — das Plugin hat null Runtime-Deps
-npm run typecheck   # tsc --noEmit (braucht den benachbarten idaria-Checkout, siehe unten)
+npm ci     # nur Dev-Deps — das Plugin hat null Runtime-Deps
+npm run typecheck   # tsc --noEmit
 npm test            # node:test-Suite — Unit-Tests + Mocked-Webhook-Integrationstests
 npm run build       # esbuild-Bundle → dist/plugin.js, dann Zip in out/
 ```
 
-`@idaria/channel-sdk` und `@idaria/plugin-api` stellt der idaria-Host zur
-Laufzeit bereit (Peer-Deps, werden hier nie installiert). Für den Typecheck
-(und das Test-Bundle) werden sie aus einem benachbarten, gebauten
-Core-Checkout unter `../odoo-bot/middleware/packages/*/dist` aufgelöst.
-Einrichten mit
-`node <core>/scripts/plugin-sdk-setup.mjs --link <Ordner mit den Plugin-Checkouts>`
-(Skript aus byte5ai/idaria); es baut den Core in `~/.idaria/plugin-sdk` und
-verlinkt ihn als `../odoo-bot`.
+`npm ci` ist das ganze Setup: `@idaria/plugin-api` und `@idaria/channel-sdk` kommen von npm, exakt gepinnt in `devDependencies`; ein idaria-Checkout ist nicht nötig. Die Version von `@idaria/plugin-api` ist zugleich die Untergrenze von `compat.core` in `manifest.yaml`; das Packen bricht bei Abweichung ab, beide also zusammen anheben. Zur Laufzeit stellt der idaria-Host die Pakete bereit.
 
 Die Test-Suite (`tests/`) deckt den Markdown-Degradation-Renderer, die
 Webhook-Authentifizierung (timing-sicheres Secret, 401-Pfad), das

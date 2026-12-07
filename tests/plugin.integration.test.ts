@@ -900,7 +900,7 @@ describe('plugin.activate — agents as colleagues (spec 2042)', () => {
     }
   });
 
-  it('attributes a colleague contribution in plain text', async () => {
+  it('does not repeat a delivered colleague contribution (ADR 0379)', async () => {
     scriptedAnswers = [
       {
         text: 'Ich habe Mira gefragt.',
@@ -912,7 +912,7 @@ describe('plugin.activate — agents as colleagues (spec 2042)', () => {
     try {
       await postWebhook(h.base, SECRET, inbound());
       await waitFor(() => h.sends.length === 1, 'answer');
-      assert.deepEqual(bubbles(h), ['Ich habe Mira gefragt.\n\nMira: Das passt.']);
+      assert.deepEqual(bubbles(h), ['Ich habe Mira gefragt.']);
     } finally {
       await h.close();
     }
