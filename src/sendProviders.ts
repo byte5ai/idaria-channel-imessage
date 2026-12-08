@@ -8,6 +8,7 @@ import type {
 import { numberFromPrincipal } from './agentResolution.js';
 import { emitAnswer, systemAnswer } from './emit.js';
 import { normalizePhone } from './inbound.js';
+import { logPlatformError, platformErrorStatus, platformErrorText } from './platformErrorText.js';
 import type { SendblueClient } from './sendblueClient.js';
 
 /**
@@ -34,6 +35,8 @@ export interface SendProviderDeps {
   client: Pick<SendblueClient, 'sendMessage' | 'sendTypingIndicator'>;
   /** Digits-only allowed numbers; empty = everyone. The same list as inbound. */
   allowlist: ReadonlySet<string>;
+  /** The server log, for the original of a failed send. */
+  log?: (line: string) => void;
 }
 
 type Unreachable = Extract<TargetedDeliveryOutcome, { outcome: 'unreachable' }>;
@@ -84,7 +87,9 @@ async function deliverTo(deps: SendProviderDeps, number: string, message: Target
       },
     });
   } catch (err) {
-    return unreachable('channel_error', err instanceof Error ? err.message : String(err));
+    // ADR-0406: what Sendblue said goes to the log, the caller gets this plugin's sentence.
+    logPlatformError('send_failed', 'send failed', err, deps.log);
+    return unreachable('channel_error', platformErrorText('send_failed', platformErrorStatus(err)));
   }
   return { outcome: 'delivered', ...(handle ? { messageId: handle } : {}), conversationId: number };
 }

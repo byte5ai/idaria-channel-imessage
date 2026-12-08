@@ -717,6 +717,21 @@ describe('plugin.activate — US7 Agent binding (channelResolver)', () => {
     }
   });
 
+  it('a failed send shows the operator a fixed sentence, not the response body (ADR 0406)', async () => {
+    const { harness } = await runWithResolver(() => ({ decision: 'reject' }));
+    try {
+      sendblueFailStatus = 401;
+      await postWebhook(harness.base, SECRET, inbound());
+      await waitFor(() => harness.logs.some((l) => l.includes('failed to send an iMessage notice')), 'send failure logged');
+      assert.deepEqual(await channelStatus(harness), {
+        status: 'error',
+        lastError: 'Sendblue did not accept the message. (HTTP 401, code send_failed)',
+      });
+    } finally {
+      await harness.close();
+    }
+  });
+
   it('refuses the turn when the resolver throws — never another orchestrator', async () => {
     const { harness } = await runWithResolver(() => {
       throw new Error('resolver exploded');
