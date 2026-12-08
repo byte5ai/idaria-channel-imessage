@@ -20,8 +20,9 @@ import { isNoReply, type SpeakerHistoryStore } from '@idaria/channel-sdk';
 import type { RoutinesIntegration, RoutineTurnRunner } from '@idaria/plugin-api';
 
 import { agentAnswer, emitAnswer, systemAnswer } from './emit.js';
+import { logPlatformError } from './platformErrorText.js';
 import type { DecorationGate } from './renderer.js';
-import type { SendblueClient } from './sendblueClient.js';
+import { SendblueError, type SendblueClient } from './sendblueClient.js';
 import { numberRefusal } from './sendProviders.js';
 
 /** The channel the routines file an iMessage turn under, and the sender's key. */
@@ -78,6 +79,8 @@ export interface IMessageProactiveSendDeps {
   /** The turns' speaker history, so a delivery gets a name line exactly where an answer would. */
   readonly speakerHistory: SpeakerHistoryStore;
   readonly admit?: DecorationGate;
+  /** The server log, for the original of a failed send. */
+  readonly log?: (line: string) => void;
 }
 
 export function createIMessageProactiveSend(deps: IMessageProactiveSendDeps): ProactiveSend {
@@ -93,10 +96,16 @@ export function createIMessageProactiveSend(deps: IMessageProactiveSendDeps): Pr
     if (isNoReply(message)) return;
     // Kernel texts (an approval request, a reminder) name no agent.
     const answer = message.speaker?.kind === 'agent' ? agentAnswer(message.text, message.speaker) : systemAnswer(message.text);
-    await emitAnswer(deps.client, ref.number, answer, {
-      conversationKey: ref.number,
-      speakerHistory: deps.speakerHistory,
-      ...(deps.admit ? { admit: deps.admit } : {}),
-    });
+    try {
+      await emitAnswer(deps.client, ref.number, answer, {
+        conversationKey: ref.number,
+        speakerHistory: deps.speakerHistory,
+        ...(deps.admit ? { admit: deps.admit } : {}),
+      });
+    } catch (err) {
+      // The thrown message names no platform text; Sendblue's answer is logged here.
+      if (err instanceof SendblueError) logPlatformError('send_failed', 'routine delivery failed', err, deps.log);
+      throw err;
+    }
   };
 }

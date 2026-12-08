@@ -43,7 +43,8 @@ import {
 } from './imessageRoutines.js';
 import { createLruSet, evaluateInbound, normalizePhone, type SendbluePayload } from './inbound.js';
 import { isAnswerLinkAdmitted, type DecorationGate } from './renderer.js';
-import { SendblueClient } from './sendblueClient.js';
+import { describeErrorForLog, platformErrorStatus, platformErrorText, type PlatformErrorCode } from './platformErrorText.js';
+import { SendblueClient, SendblueError } from './sendblueClient.js';
 import { createConversationSendProvider, createTargetedSendProvider } from './sendProviders.js';
 import { createChannelState, patchState, type ChannelState } from './state.js';
 import { verifyWebhookAuth, type HeaderBag } from './verify.js';
@@ -252,7 +253,7 @@ export async function activate(
   // this channel to post. The kernel drops the registrations when the channel
   // deactivates. Polls and question cards need nothing here: the kernel posts
   // them as numbered text and reads the typed reply from the events below.
-  const sendDeps = { client, allowlist };
+  const sendDeps = { client, allowlist, log: (line: string) => core.log('warn', line) };
   if (typeof core.registerTargetedSendProvider === 'function') {
     core.registerTargetedSendProvider(channelId, createTargetedSendProvider(sendDeps));
   }
@@ -269,6 +270,7 @@ export async function activate(
       client,
       allowlist,
       speakerHistory: runtime.speakerHistory,
+      log: (line) => core.log('warn', line),
       ...(runtime.admit ? { admit: runtime.admit } : {}),
     }),
   );
@@ -564,7 +566,8 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
     if (state.lastError) patchState(state, { lastError: null, status: 'connected' });
   } catch (err) {
     core.log('error', 'failed to handle iMessage turn', {
-      error: (err as Error).message,
+      code: failureCode(err),
+      error: describeErrorForLog(err),
       conversationId: turn.conversationId,
     });
     // Surface the failure to the operator — Sendblue has no auth handshake,
@@ -572,13 +575,26 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
     // moves with it: the admin UI renders a red dot for 'error', and leaving
     // the status 'connected' showed a green "Aktiv" pill directly above the
     // red error banner. The next successful send clears both.
-    patchState(state, { lastError: (err as Error).message, status: 'error' });
+    patchState(state, { lastError: operatorText(err), status: 'error' });
     try {
       await emitAnswer(client, turn.conversationId, turnFailedNotice(), conversation);
     } catch {
       /* original error already logged — don't mask it with a send failure */
     }
   }
+}
+
+/** The code a failed turn is logged under and shown with: a failed send, or anything else. */
+function failureCode(err: unknown): PlatformErrorCode {
+  return err instanceof SendblueError ? 'send_failed' : 'turn_failed';
+}
+
+/**
+ * What the admin page shows for a failed turn: this plugin's sentence and, for
+ * a failed send, the HTTP status. The error itself is only logged (ADR-0406).
+ */
+function operatorText(err: unknown): string {
+  return platformErrorText(failureCode(err), platformErrorStatus(err));
 }
 
 /** Send a `system` notice; a failing send is logged and surfaced, never thrown. */
@@ -591,10 +607,11 @@ async function sendNotice(rt: TurnRuntime, turn: IncomingTurn, notice: SemanticA
     });
   } catch (err) {
     core.log('error', 'failed to send an iMessage notice', {
-      error: (err as Error).message,
+      code: failureCode(err),
+      error: describeErrorForLog(err),
       conversationId: turn.conversationId,
     });
-    patchState(state, { lastError: (err as Error).message, status: 'error' });
+    patchState(state, { lastError: operatorText(err), status: 'error' });
   }
 }
 

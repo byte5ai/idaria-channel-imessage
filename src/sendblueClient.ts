@@ -35,6 +35,35 @@ export interface SendMessageResult {
   [key: string]: unknown;
 }
 
+/**
+ * A failed send. The message is this plugin's own and names at most the HTTP
+ * status: it can travel upward (a routine run records it). What Sendblue or
+ * the network said is in `platformDetail`, for the log only (idaria ADR 0406).
+ */
+export class SendblueError extends Error {
+  constructor(
+    message: string,
+    readonly status: number | undefined,
+    readonly platformDetail: string,
+  ) {
+    super(message);
+    this.name = 'SendblueError';
+  }
+}
+
+interface SendFailure {
+  readonly ok: false;
+  readonly retryable: boolean;
+  readonly status?: number;
+  readonly detail: string;
+}
+
+function sendError(failure: SendFailure, afterRetry: boolean): SendblueError {
+  const status = failure.status === undefined ? '' : ` (HTTP ${String(failure.status)})`;
+  const message = `sendblue send-message failed${afterRetry ? ' after retry' : ''}${status}`;
+  return new SendblueError(message, failure.status, failure.detail);
+}
+
 export class SendblueClient {
   private readonly opts: SendblueClientOptions;
   private readonly fetchImpl: typeof fetch;
@@ -58,9 +87,9 @@ export class SendblueClient {
       await sleep(this.retryDelayMs);
       const second = await this.postSend(input);
       if (second.ok) return second.result;
-      throw new Error(`sendblue send-message failed after retry: ${second.detail}`);
+      throw sendError(second, true);
     }
-    throw new Error(`sendblue send-message failed: ${first.detail}`);
+    throw sendError(first, false);
   }
 
   /**
@@ -94,10 +123,7 @@ export class SendblueClient {
 
   private async postSend(
     input: SendMessageInput,
-  ): Promise<
-    | { ok: true; result: SendMessageResult }
-    | { ok: false; retryable: boolean; detail: string }
-  > {
+  ): Promise<{ ok: true; result: SendMessageResult } | SendFailure> {
     let res: Response;
     try {
       res = await this.fetchImpl(`${this.opts.apiBaseUrl}/api/send-message`, {
@@ -116,10 +142,10 @@ export class SendblueClient {
     }
 
     if (res.status === 429 || res.status >= 500) {
-      return { ok: false, retryable: true, detail: `HTTP ${res.status}` };
+      return { ok: false, retryable: true, status: res.status, detail: await safeText(res) };
     }
     if (!res.ok) {
-      return { ok: false, retryable: false, detail: `HTTP ${res.status} ${await safeText(res)}` };
+      return { ok: false, retryable: false, status: res.status, detail: await safeText(res) };
     }
 
     let body: SendMessageResult;

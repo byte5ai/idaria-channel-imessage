@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { SendblueClient } from '../src/sendblueClient.js';
+import { SendblueClient, SendblueError } from '../src/sendblueClient.js';
 
 // The Sendblue REST client is the only code path that talks to the provider,
 // and a bad API key pair only ever manifests here (Sendblue has no auth
@@ -115,7 +115,13 @@ describe('SendblueClient.sendMessage — provider errors inside a 200', () => {
     const { client } = makeClient([ok({ status: 'ERROR', error_message: 'not a contact' })]);
     await assert.rejects(
       () => client.sendMessage({ number: '+49170', content: 'a' }),
-      /provider error/,
+      (err: unknown) => {
+        // What Sendblue said is for the log only (ADR 0406), not in the message.
+        assert.ok(err instanceof SendblueError);
+        assert.match(err.platformDetail, /provider error .*not a contact/);
+        assert.doesNotMatch(err.message, /not a contact/);
+        return true;
+      },
     );
   });
 
