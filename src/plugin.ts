@@ -43,7 +43,7 @@ import {
 } from './imessageRoutines.js';
 import { createLruSet, evaluateInbound, normalizePhone, type SendbluePayload } from './inbound.js';
 import { isAnswerLinkAdmitted, type DecorationGate } from './renderer.js';
-import { describeErrorForLog, platformErrorText } from './platformErrorText.js';
+import { describeErrorForLog, platformErrorStatus, platformErrorText, type PlatformErrorCode } from './platformErrorText.js';
 import { SendblueClient, SendblueError } from './sendblueClient.js';
 import { createConversationSendProvider, createTargetedSendProvider } from './sendProviders.js';
 import { createChannelState, patchState, type ChannelState } from './state.js';
@@ -566,6 +566,7 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
     if (state.lastError) patchState(state, { lastError: null, status: 'connected' });
   } catch (err) {
     core.log('error', 'failed to handle iMessage turn', {
+      code: failureCode(err),
       error: describeErrorForLog(err),
       conversationId: turn.conversationId,
     });
@@ -583,14 +584,17 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
   }
 }
 
+/** The code a failed turn is logged under and shown with: a failed send, or anything else. */
+function failureCode(err: unknown): PlatformErrorCode {
+  return err instanceof SendblueError ? 'send_failed' : 'turn_failed';
+}
+
 /**
  * What the admin page shows for a failed turn: this plugin's sentence and, for
  * a failed send, the HTTP status. The error itself is only logged (ADR-0406).
  */
 function operatorText(err: unknown): string {
-  return err instanceof SendblueError
-    ? platformErrorText('send_failed', err.status)
-    : platformErrorText('turn_failed');
+  return platformErrorText(failureCode(err), platformErrorStatus(err));
 }
 
 /** Send a `system` notice; a failing send is logged and surfaced, never thrown. */
@@ -603,6 +607,7 @@ async function sendNotice(rt: TurnRuntime, turn: IncomingTurn, notice: SemanticA
     });
   } catch (err) {
     core.log('error', 'failed to send an iMessage notice', {
+      code: failureCode(err),
       error: describeErrorForLog(err),
       conversationId: turn.conversationId,
     });

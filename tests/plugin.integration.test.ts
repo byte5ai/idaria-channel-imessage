@@ -732,6 +732,27 @@ describe('plugin.activate — US7 Agent binding (channelResolver)', () => {
     }
   });
 
+  it('an agent that throws leaves no error text in the operator status (ADR 0406)', async () => {
+    const { harness } = await runWithResolver(() => ({
+      decision: 'bound',
+      chatAgent: {
+        chat: async () => {
+          throw new Error('MARKER https://llm.example/secret');
+        },
+      },
+    }));
+    try {
+      await postWebhook(harness.base, SECRET, inbound());
+      await waitFor(() => harness.logs.some((l) => l.includes('failed to handle iMessage turn')), 'turn failure logged');
+      assert.deepEqual(await channelStatus(harness), {
+        status: 'error',
+        lastError: 'The last turn could not be completed. (code turn_failed)',
+      });
+    } finally {
+      await harness.close();
+    }
+  });
+
   it('refuses the turn when the resolver throws — never another orchestrator', async () => {
     const { harness } = await runWithResolver(() => {
       throw new Error('resolver exploded');

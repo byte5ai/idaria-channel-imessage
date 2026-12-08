@@ -22,7 +22,7 @@ import type { RoutinesIntegration, RoutineTurnRunner } from '@idaria/plugin-api'
 import { agentAnswer, emitAnswer, systemAnswer } from './emit.js';
 import { logPlatformError } from './platformErrorText.js';
 import type { DecorationGate } from './renderer.js';
-import type { SendblueClient } from './sendblueClient.js';
+import { SendblueError, type SendblueClient } from './sendblueClient.js';
 import { numberRefusal } from './sendProviders.js';
 
 /** The channel the routines file an iMessage turn under, and the sender's key. */
@@ -103,8 +103,8 @@ export function createIMessageProactiveSend(deps: IMessageProactiveSendDeps): Pr
         ...(deps.admit ? { admit: deps.admit } : {}),
       });
     } catch (err) {
-      // The thrown message names no platform text; the original is logged here.
-      logPlatformError('send_failed', 'routine delivery failed', err, deps.log);
+      // The thrown message names no platform text; Sendblue's answer is logged here.
+      if (err instanceof SendblueError) logPlatformError('send_failed', 'routine delivery failed', err, deps.log);
       throw err;
     }
   };

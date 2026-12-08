@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { InMemorySpeakerHistoryStore } from '@idaria/channel-sdk';
+
+import { createIMessageProactiveSend } from '../src/imessageRoutines.js';
 import { describeErrorForLog, PLATFORM_ERROR_TEXT, platformErrorText, type PlatformErrorCode } from '../src/platformErrorText.js';
 import { SendblueClient, SendblueError } from '../src/sendblueClient.js';
 import { createConversationSendProvider, createTargetedSendProvider } from '../src/sendProviders.js';
@@ -29,7 +32,7 @@ function client(answer: () => Promise<Response>): SendblueClient {
 const ANSWERS: readonly [string, () => Promise<Response>, number | undefined][] = [
   ['a 4xx body', async () => new Response(MARKER, { status: 401 }), 401],
   ['a 5xx body, twice', async () => new Response(MARKER, { status: 502 }), 502],
-  ['an ERROR inside a 200', async () => new Response(JSON.stringify({ status: 'ERROR', error_message: MARKER })), 200],
+  ['an ERROR inside a 200', async () => new Response(JSON.stringify({ status: 'ERROR', error_message: MARKER })), undefined],
   ['a network failure', async () => { throw new Error(MARKER); }, undefined],
 ];
 
@@ -58,6 +61,23 @@ describe('failure text (ADR 0406)', () => {
         clean(out);
       }
       assert.equal(logs.filter((l) => l.includes('MARKER')).length, outcomes.length);
+
+      const routine = createIMessageProactiveSend({
+        client: client(answer),
+        allowlist: new Set<string>(),
+        speakerHistory: new InMemorySpeakerHistoryStore(),
+        log: (line) => void logs.push(line),
+      });
+      logs.length = 0;
+      await assert.rejects(
+        routine({ conversationId: '+4917000000000' } as never, { text: 'x' } as never),
+        (err: unknown) => {
+          assert.ok(err instanceof SendblueError, String(err));
+          clean(err.message);
+          return true;
+        },
+      );
+      assert.match(logs.join('\n'), /send_failed routine delivery failed.*MARKER/);
 
       await assert.rejects(client(answer).sendMessage({ number: '+4917000000000', content: 'x' }), (err: unknown) => {
         assert.ok(err instanceof SendblueError);

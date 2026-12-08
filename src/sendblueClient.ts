@@ -165,7 +165,6 @@ export class SendblueClient {
       return {
         ok: false,
         retryable: false,
-        status: res.status,
         detail: `provider error ${String(body.error_code ?? '')}: ${String(body.error_message ?? body.status ?? '')}`,
       };
     }
