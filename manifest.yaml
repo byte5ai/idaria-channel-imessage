@@ -41,9 +41,8 @@ identity:
 # 1.120.0 (first version on npm); now 1.139.0 (below). Refusing the install on
 # an older host is the honest failure.
 compat:
-  # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8); 1.120.0 is
-  # the first version on npm. (Earlier lower bound: 1.75.0.) 0.7.0 raises it
-  # to 1.139.0, the first with the caller-bound service contracts of idaria
+  # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8). 0.7.0
+  # raises it to 1.139.0, the first with the caller-bound service contracts of idaria
   # ADR 0446 (`ChannelDirectoryRegistry` of channel-sdk 0.4.0, the typed
   # refusal of plugin-api).
   core: ">=1.139.0 <2.0"

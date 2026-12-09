@@ -233,8 +233,9 @@ export async function activate(
   // of a string the operator has to memorise. Optional service — a host that
   // does not publish it has no listing, and the channel works without it.
   // idaria ADR 0446 — the registry binds the entry to this plugin and takes a
-  // directory only for a channel type it holds (`imessage`); a refusal (the
-  // type is another plugin's) costs the dashboard row, not the activation.
+  // directory only for a channel type it holds (`imessage`). Should the
+  // registry refuse, that costs the dashboard row here; a type held by another
+  // plugin is refused by the kernel's other channel calls as well.
   const directoryRegistry = ctx.services.get<ChannelDirectoryRegistry>(
     CHANNEL_DIRECTORY_REGISTRY_SERVICE_NAME,
   );
@@ -246,7 +247,7 @@ export async function activate(
     } else {
       core.log(
         'warn',
-        "channel-key directory refused: the channel type 'imessage' is held by another plugin — skipping /operator/channels contribution",
+        "channel-key directory refused: this plugin does not hold the channel type 'imessage' — skipping /operator/channels contribution",
       );
     }
   } else {
