@@ -32,17 +32,14 @@ identity:
   categories:
     - "communication"
 
-# compat.core is checked against the host's @idaria/plugin-api version. The
-# floor is a PLACEHOLDER (>=1.75.0) for the first release that carries the
-# agents-as-colleagues contract (byte5ai/idaria#2042): the channel resolver
-# answers `bound` or `reject` (never a fallback) with the agent's speaker
-# before the answer, `/agent` is carried out by the resolver's ChatAgent, and
-# the principal is the SDK's channelUserPrincipal. It also covers the older
-# floor, permissions.public_paths for channel plugins (byte5ai/idaria#1616):
-# on an older host the public routes below could be declared but never served,
-# so every Sendblue delivery would answer 401. The parent session sets the
-# final floor when the kernel lands; refusing the install on an older host is
-# the honest failure.
+# compat.core is checked against the host's @idaria/plugin-api version.
+# History of the floor: 1.75.0 for the agents-as-colleagues contract
+# (byte5ai/idaria#2042: the channel resolver answers `bound` or `reject` with
+# the agent's speaker, `/agent` runs through the resolver's ChatAgent, the
+# principal is the SDK's channelUserPrincipal), which also covered
+# permissions.public_paths for channel plugins (byte5ai/idaria#1616); then
+# 1.120.0 (first version on npm); now 1.139.0 (below). Refusing the install on
+# an older host is the honest failure.
 compat:
   # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8); 1.120.0 is
   # the first version on npm. (Earlier lower bound: 1.75.0.) 0.7.0 raises it

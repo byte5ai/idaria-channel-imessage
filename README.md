@@ -49,7 +49,7 @@ It needs an LLM provider assigned to the agent runtime first.
    `https://<PUBLIC_BASE_URL>/api/imessage/webhook/<webhook_secret>`
    If Sendblue offers a separate webhook-secret field, put the same token there too.
 
-**Host version:** needs an idaria host whose `@idaria/plugin-api` is 1.47.0 or newer (`compat.core` in the manifest). Older hosts do not serve a channel plugin's public paths; they refuse the install instead of answering every webhook with 401.
+**Host version:** needs an idaria host whose `@idaria/plugin-api` is 1.139.0 or newer (`compat.core` in the manifest): the channel directory uses the caller-bound contract of idaria ADR 0446. Older hosts refuse the install.
 
 **Sandbox note:** on Sendblue's free/sandbox tier you share a line — recipients must have texted the line first / be verified before the API can message them.
 

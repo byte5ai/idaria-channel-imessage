@@ -398,16 +398,23 @@ describe('plugin.activate — channel-key directory', () => {
   // hold. That costs the dashboard row, not the activation.
   it('activates without the row when the registry refuses the channel type', async () => {
     const unregistered: string[] = [];
+    const attempted: string[] = [];
     const h = await startHarness({}, {
       channelDirectoryRegistry: {
-        register: () => {
+        register: (d: ChannelKeyDirectory) => {
+          attempted.push(d.channelType);
           throw new PluginServiceRefusedError('channelDirectoryRegistry', 'register', 'imessage-channel');
         },
         unregister: (t: string) => unregistered.push(t),
       },
     });
     try {
+      assert.deepEqual(attempted, ['imessage']);
       assert.ok(h.logs.some((line) => line.includes('channel-key directory refused')));
+      // The channel still answers after the refusal.
+      const res = await postWebhook(h.base, SECRET, inbound());
+      assert.equal(res.status, 200);
+      await waitFor(() => h.chatCalls.length === 1, 'turn after a refused directory');
     } finally {
       await h.close();
     }

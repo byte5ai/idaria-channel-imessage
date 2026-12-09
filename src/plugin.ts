@@ -230,8 +230,8 @@ export async function activate(
 
   // Contribute the configured line to the operator channels dashboard
   // (`GET /api/v1/operator/channels`) so it is a pickable binding key instead
-  // of a string the operator has to memorise. Optional service — a pre-US7
-  // host simply has no registry, and the channel works without the listing.
+  // of a string the operator has to memorise. Optional service — a host that
+  // does not publish it has no listing, and the channel works without it.
   // idaria ADR 0446 — the registry binds the entry to this plugin and takes a
   // directory only for a channel type it holds (`imessage`); a refusal (the
   // type is another plugin's) costs the dashboard row, not the activation.
