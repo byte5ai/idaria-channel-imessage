@@ -89,10 +89,10 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
    Sendblue zusätzlich ein Webhook-Secret-Feld an, trage dort dasselbe Token
    ein.
 
-**Host-Version:** Benötigt einen idaria-Host mit `@idaria/plugin-api` 1.47.0
-oder neuer (`compat.core` im Manifest). Ältere Hosts liefern die öffentlichen
-Pfade eines Channel-Plugins nicht aus; sie lehnen die Installation ab, statt
-jeden Webhook mit 401 zu beantworten.
+**Host-Version:** Benötigt einen idaria-Host mit `@idaria/plugin-api` 1.139.0
+oder neuer (`compat.core` im Manifest): Das Kanalverzeichnis nutzt den
+aufrufergebundenen Vertrag aus idaria ADR 0446. Ältere Hosts lehnen die
+Installation ab.
 
 **Sandbox-Hinweis:** Im Free-/Sandbox-Tarif von Sendblue teilst du dir eine Line
 — Empfänger müssen die Nummer zuerst anschreiben bzw. verifiziert sein, bevor

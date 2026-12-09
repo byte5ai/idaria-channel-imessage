@@ -1,4 +1,5 @@
-import type { ChannelKeyDirectory } from '@idaria/channel-sdk';
+import type { ChannelDirectoryRegistry, ChannelKeyDirectory } from '@idaria/channel-sdk';
+import { isPluginServiceRefusal } from '@idaria/plugin-api';
 
 /**
  * Channel-key directory contribution for the operator channels dashboard
@@ -11,13 +12,6 @@ import type { ChannelKeyDirectory } from '@idaria/channel-sdk';
  * specific sender E.164 wins over it (see `resolveAgentForTurn` in plugin.ts,
  * which tries the sender key first, then the line key).
  */
-
-/** Narrow shim of the kernel's `channelDirectoryRegistry` service — only the
- *  two methods this plugin consumes, so no dependency on middleware types. */
-export interface ChannelDirectoryRegistryShim {
-  register(directory: ChannelKeyDirectory): void;
-  unregister(channelType: string): void;
-}
 
 export interface IMessageDirectoryOptions {
   /** The configured Sendblue line (E.164) — the one key this plugin routes. */
@@ -39,4 +33,20 @@ export function buildIMessageKeyDirectory(opts: IMessageDirectoryOptions): Chann
         },
       ]),
   };
+}
+
+/**
+ * Contribute `directory` to the kernel's registry (idaria ADR 0446). The
+ * registry takes a directory only for a channel type this plugin holds; a
+ * refusal answers `false` and costs the dashboard row, not the activation.
+ * Any other error propagates.
+ */
+export function registerChannelDirectory(registry: ChannelDirectoryRegistry, directory: ChannelKeyDirectory): boolean {
+  try {
+    registry.register(directory);
+    return true;
+  } catch (err) {
+    if (isPluginServiceRefusal(err)) return false;
+    throw err;
+  }
 }
