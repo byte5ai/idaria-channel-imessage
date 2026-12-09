@@ -11,6 +11,8 @@ import {
   logNoReplyDrop,
   resolveChannelRoute,
   runPacedTurn,
+  CHANNEL_DIRECTORY_REGISTRY_SERVICE_NAME,
+  type ChannelDirectoryRegistry,
   type ChatAgent,
   type ChannelHandle,
   type CoreApi,
@@ -28,10 +30,7 @@ import {
 } from './agentResolution.js';
 import { AnswerStore } from './answerStore.js';
 import { createAnswersRouter } from './answersRouter.js';
-import {
-  buildIMessageKeyDirectory,
-  type ChannelDirectoryRegistryShim,
-} from './channelKeyDirectory.js';
+import { buildIMessageKeyDirectory, registerChannelDirectory } from './channelKeyDirectory.js';
 import { createdEventFor } from './conversationEvents.js';
 import { PendingChoices } from './choiceReply.js';
 import { agentAnswer, emitAnswer, stampSpeaker, systemAnswer } from './emit.js';
@@ -233,14 +232,23 @@ export async function activate(
   // (`GET /api/v1/operator/channels`) so it is a pickable binding key instead
   // of a string the operator has to memorise. Optional service — a pre-US7
   // host simply has no registry, and the channel works without the listing.
-  const directoryRegistry = ctx.services.get<ChannelDirectoryRegistryShim>(
-    'channelDirectoryRegistry',
+  // idaria ADR 0446 — the registry binds the entry to this plugin and takes a
+  // directory only for a channel type it holds (`imessage`); a refusal (the
+  // type is another plugin's) costs the dashboard row, not the activation.
+  const directoryRegistry = ctx.services.get<ChannelDirectoryRegistry>(
+    CHANNEL_DIRECTORY_REGISTRY_SERVICE_NAME,
   );
+  let unregisterDirectory: (() => void) | undefined;
   if (directoryRegistry) {
-    directoryRegistry.register(
-      buildIMessageKeyDirectory({ fromNumber, originPluginId: channelId }),
-    );
-    core.log('info', `channel-key directory contributed: imessage · ${fromNumber}`);
+    if (registerChannelDirectory(directoryRegistry, buildIMessageKeyDirectory({ fromNumber, originPluginId: channelId }))) {
+      unregisterDirectory = () => directoryRegistry.unregister(CHANNEL_TYPE);
+      core.log('info', `channel-key directory contributed: imessage · ${fromNumber}`);
+    } else {
+      core.log(
+        'warn',
+        "channel-key directory refused: the channel type 'imessage' is held by another plugin — skipping /operator/channels contribution",
+      );
+    }
   } else {
     core.log(
       'info',
@@ -330,7 +338,7 @@ export async function activate(
       if (typeof disposeProactiveSend === 'function') disposeProactiveSend();
       disposePublicRoutes();
       disposeAdminRoutes();
-      directoryRegistry?.unregister(CHANNEL_TYPE);
+      unregisterDirectory?.();
       seen.clear();
       answerStore.clear();
       runtime.pending.clear();

@@ -13,7 +13,7 @@ import type {
   SemanticAnswer,
   TargetedSendProvider,
 } from '@idaria/channel-sdk';
-import type { PluginContext } from '@idaria/plugin-api';
+import { PluginServiceRefusedError, type PluginContext } from '@idaria/plugin-api';
 
 import { activate, type ActivationDeps } from '../src/plugin.js';
 
@@ -392,6 +392,47 @@ describe('plugin.activate — channel-key directory', () => {
       await h.close();
     }
     assert.deepEqual(h.unregistered, ['imessage']);
+  });
+
+  // idaria ADR 0446 — the registry refuses a channel type the plugin does not
+  // hold. That costs the dashboard row, not the activation.
+  it('activates without the row when the registry refuses the channel type', async () => {
+    const unregistered: string[] = [];
+    const h = await startHarness({}, {
+      channelDirectoryRegistry: {
+        register: () => {
+          throw new PluginServiceRefusedError('channelDirectoryRegistry', 'register', 'imessage-channel');
+        },
+        unregister: (t: string) => unregistered.push(t),
+      },
+    });
+    try {
+      assert.ok(h.logs.some((line) => line.includes('channel-key directory refused')));
+    } finally {
+      await h.close();
+    }
+    assert.deepEqual(unregistered, []);
+  });
+
+  it('fails the activation on any other registry error', async () => {
+    // startHarness stubs global fetch before activate(); a failed activation
+    // never reaches its close(), so restore it here.
+    const realFetch = globalThis.fetch;
+    try {
+      await assert.rejects(
+        startHarness({}, {
+          channelDirectoryRegistry: {
+            register: () => {
+              throw new Error('registry down');
+            },
+            unregister: () => undefined,
+          },
+        }),
+        /registry down/,
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 });
 

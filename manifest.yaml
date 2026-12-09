@@ -15,7 +15,7 @@ identity:
   kind: "channel"
   domain: "imessage"
   name: "iMessage"
-  version: "0.6.2" # === package.json "version"
+  version: "0.7.0" # === package.json "version"
   # Every text an operator sees is an { en, de } map (byte5ai/idaria#1401). A
   # bare string would be read as English and shown as written in every UI
   # language.
@@ -45,8 +45,11 @@ identity:
 # the honest failure.
 compat:
   # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8); 1.120.0 is
-  # the first version on npm. (Earlier lower bound: 1.75.0.)
-  core: ">=1.120.0 <2.0"
+  # the first version on npm. (Earlier lower bound: 1.75.0.) 0.7.0 raises it
+  # to 1.139.0, the first with the caller-bound service contracts of idaria
+  # ADR 0446 (`ChannelDirectoryRegistry` of channel-sdk 0.4.0, the typed
+  # refusal of plugin-api).
+  core: ">=1.139.0 <2.0"
   node: ">=20"
 
 depends_on: []
@@ -62,6 +65,9 @@ depends_on: []
 #   channelResolver          — optional; Agent-binding routing (line / sender).
 #   channelDirectoryRegistry — optional; lists the line in the operator
 #                              channels dashboard as a pickable binding key.
+#                              Bound to this plugin (idaria ADR 0446): takes the
+#                              directory of `imessage` only while this plugin
+#                              holds that type; a refusal skips the listing.
 #   routinesIntegration      — optional, kernel-side, only with a database: each
 #                              answered turn opens its routines scope (triggers,
 #                              manage_routine) and deliveries go to the number

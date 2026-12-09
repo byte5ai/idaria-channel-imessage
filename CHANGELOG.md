@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 (ships with the idaria core release that publishes `@idaria/plugin-api` 1.139.0)
+
+- **The channel directory goes through the SDK contract** (idaria ADR 0446, byte5ai/idaria#2720). `channelDirectoryRegistry@1` is typed by `ChannelDirectoryRegistry` of `@idaria/channel-sdk` 0.4.0; the local shim `ChannelDirectoryRegistryShim` is gone. The kernel binds the entry to the calling plugin and takes a directory only for a channel type it holds; a refused registration (the type `imessage` held by another plugin) is logged and skips the `/operator/channels` row instead of failing the activation. Any other error still fails it, as before. `close()` removes the entry only when it was registered.
+- **`compat.core` is `>=1.139.0 <2.0`** (was `>=1.120.0`), equal to the `@idaria/plugin-api` devDependency 1.139.0; `@idaria/channel-sdk` 0.4.0. The next released version installs only on an idaria core with plugin-api 1.139.0 or newer; installed versions keep running (ADR 0446: the published plugin already registers only its own type).
+
 ## 0.6.2 - 2026-12-08
 
 - Failure texts the channel hands to the kernel and to its admin page (send outcomes, last error) are now fixed English sentences with a code and, where known, the HTTP status; what Sendblue answered goes to the server log only (idaria ADR 0406). The client's error message no longer carries the response body.
