@@ -27,7 +27,7 @@ export type AnsweredVia = 'link' | 'text' | 'superseded';
 
 export interface AnswerEntry {
   readonly token: string;
-  readonly conversationId: string;
+  readonly chatId: string;
   readonly choice: OutgoingChoiceCard;
   readonly createdAt: number;
   readonly expiresAt: number;
@@ -78,13 +78,13 @@ export class AnswerStore {
    * chat is superseded first — the chat has moved on, and two
    * competing open questions would race each other's replies.
    */
-  create(conversationId: string, choice: OutgoingChoiceCard): AnswerEntry {
+  create(chatId: string, choice: OutgoingChoiceCard): AnswerEntry {
     this.sweep();
-    this.resolveOpenForConversation(conversationId, 'superseded');
+    this.resolveOpenForChat(chatId, 'superseded');
     const ts = this.now();
     const entry: AnswerEntry = {
       token: randomBytes(16).toString('base64url'),
-      conversationId,
+      chatId,
       choice,
       createdAt: ts,
       expiresAt: ts + this.ttlMs,
@@ -162,10 +162,10 @@ export class AnswerStore {
    * plain-text inbound message arrives (the user answered in iMessage — the
    * pending card is moot) and before issuing a new card (`superseded`).
    */
-  resolveOpenForConversation(conversationId: string, via: AnsweredVia): number {
+  resolveOpenForChat(chatId: string, via: AnsweredVia): number {
     let resolved = 0;
     for (const entry of this.entries.values()) {
-      if (entry.conversationId !== conversationId) continue;
+      if (entry.chatId !== chatId) continue;
       this.expireIfDue(entry);
       if (entry.state !== 'open') continue;
       entry.state = 'answered';

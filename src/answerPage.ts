@@ -38,7 +38,7 @@ export interface AnswerPageView {
   /**
    * The Sendblue line in E.164 (`from_number`) — the OTHER end of the
    * chat, and therefore the `sms:` deep-link target that returns the
-   * user to the right thread. NOT `entry.conversationId`: that is the
+   * user to the right thread. NOT `entry.chatId`: that is the
    * recipient's own number, which would open a thread with themselves.
    * Empty/missing → the return button is replaced by a written instruction.
    */

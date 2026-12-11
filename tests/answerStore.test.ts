@@ -87,12 +87,12 @@ describe('AnswerStore — chat resolution (text reply wins)', () => {
     const { store } = makeStore();
     const entry = store.create('+491701', CHOICE);
     const other = store.create('+491999', CHOICE);
-    assert.equal(store.resolveOpenForConversation('+491701', 'text'), 1);
+    assert.equal(store.resolveOpenForChat('+491701', 'text'), 1);
     assert.equal(entry.state, 'answered');
     assert.equal(entry.answeredVia, 'text');
     assert.equal(other.state, 'open');
     assert.equal(store.reply(entry.token, 'slot-di').outcome, 'conflict');
-    assert.equal(store.resolveOpenForConversation('+491701', 'text'), 0, 'idempotent');
+    assert.equal(store.resolveOpenForChat('+491701', 'text'), 0, 'idempotent');
   });
 });
 

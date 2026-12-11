@@ -30,7 +30,7 @@ export interface AnswersRouterDeps {
   routePrefix: string;
   /** The configured Sendblue line (`from_number`). Rendered into the page as
    *  the `sms:` deep link back to the chat — it is the other end of
-   *  the thread, unlike `entry.conversationId` (the recipient's own number).
+   *  the thread, unlike `entry.chatId` (the recipient's own number).
    *  Omitted → the page falls back to a written "go back" instruction. */
   returnNumber?: string | null;
   /** Public HTTPS origin (`public_base_url`), used for the absolute
@@ -120,7 +120,7 @@ export function createAnswersRouter(deps: AnswersRouterDeps): Router {
         kind: 'choice',
         options: entry.choice.options,
       },
-      conversationHint: `iMessage · ${maskPhone(entry.conversationId)}`,
+      chatHint: `iMessage · ${maskPhone(entry.chatId)}`,
     });
   });
 
@@ -160,7 +160,7 @@ export function createAnswersRouter(deps: AnswersRouterDeps): Router {
     void deps.onReply(result.entry, result.option).catch((err) => {
       deps.log('error', 'iMessage answer-link reply turn crashed', {
         error: (err as Error).message,
-        conversationId: result.entry.conversationId,
+        chatId: result.entry.chatId,
       });
     });
   });

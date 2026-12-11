@@ -170,7 +170,7 @@ describe('principalFor', () => {
     assert.equal(numberFromPrincipal('USER:custom:+491701234567'), '+491701234567');
     assert.equal(numberFromPrincipal('user:teams-aad:abc'), undefined);
     assert.equal(numberFromPrincipal('user:anna@example.com'), undefined);
-    assert.equal(numberFromPrincipal('role:hr'), undefined);
+    assert.equal(numberFromPrincipal('group:hr'), undefined);
     assert.equal(numberFromPrincipal('user:custom:not-a-number'), undefined);
   });
 });

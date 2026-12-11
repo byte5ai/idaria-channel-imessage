@@ -1,5 +1,5 @@
 import type {
-  ConversationSendProvider,
+  ChatSendProvider,
   TargetedDeliveryOutcome,
   TargetedMessage,
   TargetedSendProvider,
@@ -21,13 +21,13 @@ import type { SendblueClient } from './sendblueClient.js';
  * What the providers DECLARE is what they do, which is plain text: no `poll`,
  * no `card`, no `asChannelKey`, no `mentions`, no `aiLabel`. A poll or question
  * card needs no code here: the kernel posts one that a channel does not show
- * natively as numbered text through `sendToConversation` and turns a typed
+ * natively as numbered text through `sendToChat` and turns a typed
  * reply into the `card_answer` itself. This channel only has to report its
- * inbound messages as `created` events (`conversationEvents.ts`). Every agent
+ * inbound messages as `created` events (`chatEvents.ts`). Every agent
  * shares the one Sendblue line, so a send "as agent X's own identity" cannot be
  * guaranteed and the kernel refuses it.
  *
- * Unreachability is RETURNED, never thrown (one unreachable holder must not
+ * Unreachability is RETURNED, never thrown (one unreachable member must not
  * abort a fan-out).
  */
 
@@ -81,7 +81,7 @@ async function deliverTo(deps: SendProviderDeps, number: string, message: Target
   if (text.length === 0) return unreachable('channel_error', 'nothing to send');
   let handle: string | undefined;
   try {
-    await emitAnswer(deps.client, number, systemAnswer(text), { conversationKey: number }, {
+    await emitAnswer(deps.client, number, systemAnswer(text), { chatKey: number }, {
       onSent: (result) => {
         handle = typeof result.message_handle === 'string' && result.message_handle.length > 0 ? result.message_handle : handle;
       },
@@ -91,7 +91,7 @@ async function deliverTo(deps: SendProviderDeps, number: string, message: Target
     logPlatformError('send_failed', 'send failed', err, deps.log);
     return unreachable('channel_error', platformErrorText('send_failed', platformErrorStatus(err)));
   }
-  return { outcome: 'delivered', ...(handle ? { messageId: handle } : {}), conversationId: number };
+  return { outcome: 'delivered', ...(handle ? { messageId: handle } : {}), chatId: number };
 }
 
 /** DM one participant: `principalId` is `user:custom:<number>`. */
@@ -107,14 +107,14 @@ export function createTargetedSendProvider(deps: SendProviderDeps): TargetedSend
 }
 
 /** Post into a chat: here the sender's number, the only kind there is. */
-export function createConversationSendProvider(deps: SendProviderDeps): ConversationSendProvider {
+export function createChatSendProvider(deps: SendProviderDeps): ChatSendProvider {
   return {
     channelType: 'imessage',
-    async sendToConversation(conversationId, message) {
-      return deliverTo(deps, conversationId.trim(), message);
+    async sendToChat(chatId, message) {
+      return deliverTo(deps, chatId.trim(), message);
     },
-    async sendTyping(conversationId) {
-      await deps.client.sendTypingIndicator(conversationId.trim());
+    async sendTyping(chatId) {
+      await deps.client.sendTypingIndicator(chatId.trim());
     },
   };
 }

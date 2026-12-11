@@ -99,7 +99,7 @@ describe('GET /answers/:token (JSON payload)', () => {
     assert.equal(body.state, 'open');
     assert.equal(body.question, CHOICE.question);
     assert.deepEqual(body.interactive, { kind: 'choice', options: CHOICE.options });
-    assert.equal(body.conversationHint, 'iMessage · +49 … 67');
+    assert.equal(body.chatHint, 'iMessage · +49 … 67');
   });
 
   it('maps unknown → 404 and expired → 410', async () => {
@@ -128,7 +128,7 @@ describe('POST /answers/:token/reply', () => {
     await new Promise((r) => setImmediate(r));
     assert.equal(replies.length, 1);
     assert.equal(replies[0]?.option.value, 'slot-mi');
-    assert.equal(replies[0]?.entry.conversationId, '+491701234567');
+    assert.equal(replies[0]?.entry.chatId, '+491701234567');
   });
 
   it('validates the body and the option value', async () => {
@@ -156,14 +156,14 @@ describe('POST /answers/:token/reply', () => {
 
   it('409s after a plain-text reply resolved the chat', async () => {
     const entry = store.create('+491701234567', CHOICE);
-    store.resolveOpenForConversation('+491701234567', 'text');
+    store.resolveOpenForChat('+491701234567', 'text');
     assert.equal((await post(entry.token, { value: 'slot-di' })).status, 409);
   });
 });
 
 describe('answer page — return-to-chat deep link', () => {
   // The confirmation hands the user back to the thread. The link target is the
-  // Sendblue line (`from_number`), never the recipient's own conversationId —
+  // Sendblue line (`from_number`), never the recipient's own chatId —
   // that would open a thread with themselves.
   const SENDBLUE_LINE = '+4915199988877';
   const RECIPIENT = '+491701234567';

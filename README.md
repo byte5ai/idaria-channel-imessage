@@ -49,7 +49,7 @@ It needs a model provider assigned to the agent runtime first.
    `https://<PUBLIC_BASE_URL>/api/imessage/webhook/<webhook_secret>`
    If Sendblue offers a separate webhook-secret field, put the same token there too.
 
-**Host version:** needs an idaria host whose `@idaria/plugin-api` is 1.139.0 or newer (`compat.core` in the manifest): the channel directory uses the caller-bound contract of idaria ADR 0446. Older hosts refuse the install.
+**Host version:** needs an idaria host whose `@idaria/plugin-api` is 2.x (`compat.core` in the manifest, `>=2.0.0 <3.0`): the channel uses the kernel's code names of core 2.0 (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Older hosts refuse the install.
 
 **Sandbox note:** on Sendblue's free/sandbox tier you share a line — recipients must have texted the line first / be verified before the API can message them.
 
@@ -220,7 +220,7 @@ agent is present in a group and no roster provider is needed. Agents work in
 ## Agent binding (administrator's channels dashboard)
 
 The plugin contributes its configured line to the administrator's channels dashboard
-(`GET /api/v1/operator/channels`), so the line is a pickable binding key.
+(`GET /api/v1/admin/channels`), so the line is a pickable binding key.
 Per turn the plugin asks idaria's channel resolver with the sender's number
 first and the line second, and passes the sender's principal. The resolver
 answers `bound` or `reject`; there is no fallback agent. The first key that
@@ -259,7 +259,7 @@ person's language, so idaria's notices come in its default.
 ## Proactive messages, polls and question cards
 
 A moderation or a Conductor step can post into an iMessage chat: the
-channel registers TargetedSend and ConversationSend providers that deliver plain
+channel registers TargetedSend and ChatSend providers that deliver plain
 text (attachments go out as link lines, there is no outbound media; a principal is
 addressed as `user:custom:<number>`; numbers outside the `allowlist` are refused
 as not permitted). They declare **no** poll, card, "as an agent's own identity"
@@ -267,7 +267,7 @@ as not permitted). They declare **no** poll, card, "as an agent's own identity"
 label capability.
 
 A poll or question card needs no code in this plugin. iMessage cannot render a
-card, so idaria itself posts it as numbered text through the conversation send,
+card, so idaria itself posts it as numbered text through the chat send,
 remembers the open question and turns a fitting typed reply (`2`, `1,3`, `Ja`,
 ...) into the typed `card_answer`, deterministically and without a model. For that
 it has to see the reply, so the plugin reports every accepted inbound message as a
@@ -275,13 +275,13 @@ it has to see the reply, so the plugin reports every accepted inbound message as
 direct message to the line), author the number Sendblue states. Sendblue reports no
 reply-to message id, so `replyToMessageId` is never set; with one open question in
 the chat the addressed reply is enough. The plugin reports the message with
-`reportConversationMessage` and waits for the kernel's verdict before starting a
+`reportChatMessage` and waits for the kernel's verdict before starting a
 turn: when idaria took the message as the typed answer (`answeredCard`), **no turn
 starts** (no acknowledgement, no agent answer; the agent does not also answer
 "2"). The wait is capped at 1.5 s: a slow or failing report means "not consumed"
 and the turn runs. Where idaria reads every message of a chat itself
-(`conversationDelivery` is `all`) the event is the only path and no turn is
-started. On a kernel without `reportConversationMessage` the message is emitted
+(`chatDelivery` is `all`) the event is the only path and no turn is
+started. On a kernel without `reportChatMessage` the message is emitted
 without waiting and the turn runs as before.
 
 ## Reminders and routines

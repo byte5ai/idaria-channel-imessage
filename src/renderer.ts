@@ -24,7 +24,7 @@ export interface RenderOptions {
    *  way to answer either way. */
   choiceLinkUrl?: string;
   /** Chat key for the speaker history (name-line decision). */
-  conversationKey?: string;
+  chatKey?: string;
   /** Who spoke in which chat. Defaults to a fresh, empty store. */
   speakerHistory?: SpeakerHistoryStore;
   /** Decoration gate; defaults to the SDK registry. Injectable for tests. */
@@ -77,7 +77,7 @@ export function renderAnswerParts(a: SemanticAnswer, opts: RenderOptions = {}): 
   const history = opts.speakerHistory ?? new InMemorySpeakerHistoryStore();
   const plain = renderPlainAnswer(plainTextAnswer(a), {
     nativeIdentity: false,
-    conversationKey: opts.conversationKey ?? CHANNEL_TYPE,
+    chatKey: opts.chatKey ?? CHANNEL_TYPE,
     speakerHistory: history,
   });
 

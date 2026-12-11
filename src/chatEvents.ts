@@ -1,4 +1,4 @@
-import type { ConversationMessageEvent } from '@idaria/channel-sdk';
+import type { ChatMessageEvent } from '@idaria/channel-sdk';
 
 import type { SendbluePayload } from './inbound.js';
 
@@ -18,21 +18,21 @@ import type { SendbluePayload } from './inbound.js';
  */
 export function createdEventFor(
   payload: SendbluePayload,
-  input: { readonly channelId: string; readonly channelType: string; readonly line: string; readonly conversationId: string; readonly text: string; readonly now: number },
-): ConversationMessageEvent {
+  input: { readonly channelId: string; readonly channelType: string; readonly line: string; readonly chatId: string; readonly text: string; readonly now: number },
+): ChatMessageEvent {
   const handle = typeof payload.message_handle === 'string' ? payload.message_handle.trim() : '';
   const sent = typeof payload.date_sent === 'string' ? Date.parse(payload.date_sent) : Number.NaN;
   const text = input.text.trim();
   return {
     channelId: input.channelId,
     channelType: input.channelType,
-    conversationId: input.conversationId,
-    conversationType: 'direct',
+    chatId: input.chatId,
+    chatType: 'direct',
     receivedByChannelKey: input.line,
-    messageId: handle.length > 0 ? handle : `imessage:${input.conversationId}:${String(input.now)}`,
+    messageId: handle.length > 0 ? handle : `imessage:${input.chatId}:${String(input.now)}`,
     revision: 0,
     kind: 'created',
-    author: { kind: 'custom', id: input.conversationId },
+    author: { kind: 'custom', id: input.chatId },
     ...(text.length > 0 ? { text } : {}),
     occurredAt: new Date(Number.isFinite(sent) ? sent : input.now).toISOString(),
     addressedToBot: true,

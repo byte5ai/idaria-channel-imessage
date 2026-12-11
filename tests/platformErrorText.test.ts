@@ -8,7 +8,7 @@ import { InMemorySpeakerHistoryStore } from '@idaria/channel-sdk';
 import { createIMessageProactiveSend } from '../src/imessageRoutines.js';
 import { describeErrorForLog, PLATFORM_ERROR_TEXT, platformErrorText, type PlatformErrorCode } from '../src/platformErrorText.js';
 import { SendblueClient, SendblueError } from '../src/sendblueClient.js';
-import { createConversationSendProvider, createTargetedSendProvider } from '../src/sendProviders.js';
+import { createChatSendProvider, createTargetedSendProvider } from '../src/sendProviders.js';
 
 const MARKER = 'MARKER https://api.sendblue.example/secret-key';
 
@@ -49,7 +49,7 @@ describe('failure text (ADR 0406)', () => {
       const logs: string[] = [];
       const deps = { client: client(answer), allowlist: new Set<string>(), log: (line: string) => void logs.push(line) };
       const outcomes = [
-        await createConversationSendProvider(deps).sendToConversation('+4917000000000', { text: 'x' }),
+        await createChatSendProvider(deps).sendToChat('+4917000000000', { text: 'x' }),
         await createTargetedSendProvider(deps).sendToUser({ principalId: 'user:custom:+4917000000000' }, { text: 'x' }),
       ];
       for (const out of outcomes) {
@@ -70,7 +70,7 @@ describe('failure text (ADR 0406)', () => {
       });
       logs.length = 0;
       await assert.rejects(
-        routine({ conversationId: '+4917000000000' } as never, { text: 'x' } as never),
+        routine({ chatId: '+4917000000000' } as never, { text: 'x' } as never),
         (err: unknown) => {
           assert.ok(err instanceof SendblueError, String(err));
           clean(err.message);

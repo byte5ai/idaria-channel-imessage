@@ -34,7 +34,7 @@ function optionsOf(interactive: OutgoingInteractive): readonly PendingOption[] |
 }
 
 export class PendingChoices {
-  readonly #byConversation = new Map<string, readonly PendingOption[]>();
+  readonly #byChat = new Map<string, readonly PendingOption[]>();
   readonly #cap: number;
 
   constructor(cap: number = DEFAULT_CAP) {
@@ -42,14 +42,14 @@ export class PendingChoices {
   }
 
   /** Remember the question just asked; replaces an older open one. */
-  record(conversationKey: string, interactive: OutgoingInteractive | undefined): void {
-    this.#byConversation.delete(conversationKey);
+  record(chatKey: string, interactive: OutgoingInteractive | undefined): void {
+    this.#byChat.delete(chatKey);
     const options = interactive ? optionsOf(interactive) : undefined;
     if (!options || options.length === 0) return;
-    this.#byConversation.set(conversationKey, options);
-    if (this.#byConversation.size > this.#cap) {
-      const oldest = this.#byConversation.keys().next().value;
-      if (oldest !== undefined) this.#byConversation.delete(oldest);
+    this.#byChat.set(chatKey, options);
+    if (this.#byChat.size > this.#cap) {
+      const oldest = this.#byChat.keys().next().value;
+      if (oldest !== undefined) this.#byChat.delete(oldest);
     }
   }
 
@@ -58,15 +58,15 @@ export class PendingChoices {
    * option's value; anything else passes unchanged. The question is consumed
    * either way: the chat has moved on.
    */
-  resolve(conversationKey: string, reply: string): string {
-    const options = this.#byConversation.get(conversationKey);
-    this.#byConversation.delete(conversationKey);
+  resolve(chatKey: string, reply: string): string {
+    const options = this.#byChat.get(chatKey);
+    this.#byChat.delete(chatKey);
     const trimmed = reply.trim();
     if (!options || !/^\d{1,3}$/.test(trimmed)) return reply;
     return options[Number(trimmed) - 1]?.value ?? reply;
   }
 
   clear(): void {
-    this.#byConversation.clear();
+    this.#byChat.clear();
   }
 }

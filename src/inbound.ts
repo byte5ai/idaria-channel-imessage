@@ -134,7 +134,7 @@ export function evaluateInbound(raw: unknown, opts: InboundOptions): InboundResu
 
   const turn: IncomingTurn = {
     channelId: opts.channelId,
-    conversationId: fromNumber,
+    chatId: fromNumber,
     channelType: 'imessage',
     channelKey: fromNumber,
     // `ChannelUserKind` is a closed union in the host SDK with no iMessage

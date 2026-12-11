@@ -129,7 +129,7 @@ function refusal(reason: RefusedRoute['reason'], result: ChannelResolveResult | 
  * union in the SDK with no iMessage member and `IncomingTurn.userRef` must use
  * a member of it, so the turn carries `custom` and so does the principal: the
  * kernel derives the same principal from the turn's `userRef` elsewhere
- * (audience, role holders, targeted sends), and the two must agree.
+ * (audience, group members, targeted sends), and the two must agree.
  */
 export const IMESSAGE_USER_KIND = 'custom';
 

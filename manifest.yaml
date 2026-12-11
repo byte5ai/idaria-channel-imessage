@@ -15,7 +15,7 @@ identity:
   kind: "channel"
   domain: "imessage"
   name: "iMessage"
-  version: "0.7.0" # === package.json "version"
+  version: "0.8.0" # === package.json "version"
   # Every text an administrator sees is an { en, de } map (byte5ai/idaria#1401). A
   # bare string would be read as English and shown as written in every UI
   # language.
@@ -38,14 +38,16 @@ identity:
 # the agent's speaker, `/agent` runs through the resolver's ChatAgent, the
 # principal is the SDK's channelUserPrincipal), which also covered
 # permissions.public_paths for channel plugins (byte5ai/idaria#1616); then
-# 1.120.0 (first version on npm); now 1.139.0 (below). Refusing the install on
+# 1.120.0 (first version on npm); 1.139.0; now 2.0.0 (below). Refusing the install on
 # an older host is the honest failure.
 compat:
   # Lower bound = exact @idaria/plugin-api devDependency (ADR 0405 §8). 0.7.0
   # raises it to 1.139.0, the first with the caller-bound service contracts of idaria
   # ADR 0446 (`ChannelDirectoryRegistry` of channel-sdk 0.4.0, the typed
-  # refusal of plugin-api).
-  core: ">=1.139.0 <2.0"
+  # refusal of plugin-api). 0.8.0 raises it to 2.0.0, the kernel that renamed
+  # its code names to the glossary (byte5ai/idaria#2978): chatId, chatDelivery,
+  # ChatSendProvider.
+  core: ">=2.0.0 <3.0"
   node: ">=20"
 
 depends_on: []

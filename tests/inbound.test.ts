@@ -32,7 +32,7 @@ describe('evaluateInbound — mapping', () => {
     assert.ok('turn' in result);
     const t = result.turn;
     assert.equal(t.channelType, 'imessage');
-    assert.equal(t.conversationId, '+491701234567');
+    assert.equal(t.chatId, '+491701234567');
     assert.equal(t.channelKey, '+491701234567');
     assert.deepEqual(t.userRef, { kind: 'custom', id: '+491701234567' });
     assert.equal(t.text, 'Hallo');

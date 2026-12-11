@@ -34,27 +34,27 @@ type ProactiveSend = Parameters<RoutinesIntegration['publishProactiveSend']>[1];
 export interface IMessageDeliveryRef {
   readonly kind: 'channel';
   readonly channelId: string;
-  readonly conversationId: string;
+  readonly chatId: string;
 }
 
 /** Opens one turn's routines scope; the runner wraps the turn body. */
 export type IMessageRoutineTurn = (info: {
   readonly userId: string;
-  readonly conversationId: string;
+  readonly chatId: string;
 }) => RoutineTurnRunner;
 
 export function createIMessageRoutineTurn(
   routines: Pick<RoutinesIntegration, 'beginRoutineTurn'>,
   channelId: string,
 ): IMessageRoutineTurn {
-  return ({ userId, conversationId }) => {
-    const conversationRef: IMessageDeliveryRef = { kind: 'channel', channelId, conversationId };
+  return ({ userId, chatId }) => {
+    const chatRef: IMessageDeliveryRef = { kind: 'channel', channelId, chatId };
     // Triggers and routines only: one line shared by every agent is not where
     // the person's Conductor reminders go (as Telegram and WhatsApp).
     return routines.beginRoutineTurn({
       userId,
       channel: IMESSAGE_ROUTINE_CHANNEL,
-      conversationRef,
+      chatRef,
       conductorBinding: false,
     });
   };
@@ -65,7 +65,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /** The number a delivery ref names, or undefined when it names none. */
 export function parseDeliveryRef(ref: unknown): { number: string; asChannelKey: string | undefined } | undefined {
   if (!isRecord(ref)) return undefined;
-  const raw = ref['conversationId'];
+  const raw = ref['chatId'];
   if (typeof raw !== 'string' || raw.trim() === '') return undefined;
   const key = ref['asChannelKey'];
   const asChannelKey = typeof key === 'string' && key.trim() !== '' ? key.trim() : undefined;
@@ -84,8 +84,8 @@ export interface IMessageProactiveSendDeps {
 }
 
 export function createIMessageProactiveSend(deps: IMessageProactiveSendDeps): ProactiveSend {
-  return async (conversationRef, message) => {
-    const ref = parseDeliveryRef(conversationRef);
+  return async (chatRef, message) => {
+    const ref = parseDeliveryRef(chatRef);
     if (!ref) throw new Error('not an iMessage delivery: the ref names no iMessage chat');
     if (ref.asChannelKey !== undefined) {
       throw new Error(`this iMessage installation is one line and runs no bot '${ref.asChannelKey}'; nothing was sent`);
@@ -98,7 +98,7 @@ export function createIMessageProactiveSend(deps: IMessageProactiveSendDeps): Pr
     const answer = message.speaker?.kind === 'agent' ? agentAnswer(message.text, message.speaker) : systemAnswer(message.text);
     try {
       await emitAnswer(deps.client, ref.number, answer, {
-        conversationKey: ref.number,
+        chatKey: ref.number,
         speakerHistory: deps.speakerHistory,
         ...(deps.admit ? { admit: deps.admit } : {}),
       });

@@ -3,7 +3,7 @@ import { isPluginServiceRefusal } from '@idaria/plugin-api';
 
 /**
  * Channel-key directory contribution for the administrator's channels dashboard
- * (`GET /api/v1/operator/channels`). The kernel's ChannelDirectoryRegistry
+ * (`GET /api/v1/admin/channels`). The kernel's ChannelDirectoryRegistry
  * aggregates one directory per channel type; this one lists the single
  * routable key an iMessage channel owns — the configured Sendblue line.
  *

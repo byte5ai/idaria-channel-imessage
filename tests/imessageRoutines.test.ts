@@ -31,10 +31,10 @@ function proactive(allowlist: string[] = []) {
   return { send, sends };
 }
 
-const ref = (conversationId: string, extra: Record<string, unknown> = {}) => ({
+const ref = (chatId: string, extra: Record<string, unknown> = {}) => ({
   kind: 'channel',
   channelId: CHANNEL_ID,
-  conversationId,
+  chatId,
   ...extra,
 });
 
@@ -47,13 +47,13 @@ describe('routines scope per turn', () => {
         return <T,>(fn: () => Promise<T>) => fn();
       },
     };
-    createIMessageRoutineTurn(routines as never, CHANNEL_ID)({ userId: SENDER, conversationId: SENDER });
+    createIMessageRoutineTurn(routines as never, CHANNEL_ID)({ userId: SENDER, chatId: SENDER });
     assert.deepEqual(seen, [
       {
         userId: SENDER,
         channel: 'imessage',
         conductorBinding: false,
-        conversationRef: { kind: 'channel', channelId: CHANNEL_ID, conversationId: SENDER },
+        chatRef: { kind: 'channel', channelId: CHANNEL_ID, chatId: SENDER },
       },
     ]);
   });
@@ -89,6 +89,18 @@ describe('proactive send', () => {
       await assert.rejects(p.send(bad, { text: 'x', speaker: mira }));
     }
     assert.equal(p.sends.length, 0);
+  });
+
+  it('delivers to a reference the kernel migrated from `conversationId` to `chatId` (byte5ai/idaria#2978)', async () => {
+    // What plugin 0.7.0 stored: { kind, channelId, conversationId }. The kernel's
+    // migration renamed the one key and left the rest alone.
+    const p = proactive();
+    await p.send({ kind: 'channel', channelId: CHANNEL_ID, chatId: SENDER }, { text: 'Erinnerung.', speaker: mira });
+    assert.equal(p.sends.length, 1);
+    assert.equal(p.sends[0]?.number, SENDER);
+    // A reference that was not migrated names no number any more: nothing is guessed.
+    await assert.rejects(p.send({ kind: 'channel', channelId: CHANNEL_ID, conversationId: SENDER }, { text: 'x', speaker: mira }));
+    assert.equal(p.sends.length, 1);
   });
 
   it('refuses a ref that names a bot: every agent shares the one line', async () => {

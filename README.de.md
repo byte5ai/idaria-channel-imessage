@@ -89,10 +89,10 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
    Sendblue zusätzlich ein Webhook-Secret-Feld an, trage dort dasselbe Token
    ein.
 
-**Host-Version:** Benötigt einen idaria-Host mit `@idaria/plugin-api` 1.139.0
-oder neuer (`compat.core` im Manifest): Das Kanalverzeichnis nutzt den
-aufrufergebundenen Vertrag aus idaria ADR 0446. Ältere Hosts lehnen die
-Installation ab.
+**Host-Version:** Benötigt einen idaria-Host mit `@idaria/plugin-api` 2.x
+(`compat.core` im Manifest, `>=2.0.0 <3.0`): Der Kanal nutzt die Code-Namen des
+Kernels ab Core 2.0 (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Ältere
+Hosts lehnen die Installation ab.
 
 **Sandbox-Hinweis:** Im Free-/Sandbox-Tarif von Sendblue teilst du dir eine Line
 — Empfänger müssen die Nummer zuerst anschreiben bzw. verifiziert sein, bevor
@@ -275,7 +275,7 @@ keinen Roster-Provider. Agenten arbeiten nur in 1:1-Chats.
 ## Agent-Bindings (Channels-Dashboard des Administrators)
 
 Das Plugin trägt die konfigurierte Line ins Channels-Dashboard des Administrators ein
-(`GET /api/v1/operator/channels`) — die Line ist damit ein auswählbarer
+(`GET /api/v1/admin/channels`) — die Line ist damit ein auswählbarer
 Binding-Key. Pro Turn fragt das Plugin idarias Channel-Resolver zuerst mit der
 Absender-Nummer, dann mit der Line und gibt den Principal des Absenders mit.
 Der Resolver antwortet `bound` oder `reject`; es gibt keinen Fallback-Agenten.
@@ -318,7 +318,7 @@ daher in seinem Standard.
 ## Proaktive Nachrichten, Umfragen und Fragekarten
 
 Eine Moderation oder ein Conductor-Schritt kann in einen iMessage-Chat
-posten: Der Channel registriert TargetedSend- und ConversationSend-Provider, die
+posten: Der Channel registriert TargetedSend- und ChatSend-Provider, die
 Klartext liefern (Anhänge gehen als Linkzeilen raus, es gibt keine ausgehenden
 Medien; ein Principal wird als `user:custom:<Nummer>` angesprochen; Nummern
 außerhalb der `allowlist` werden als nicht erlaubt abgelehnt). Sie deklarieren
@@ -328,7 +328,7 @@ kein KI-Label.
 
 Eine Umfrage oder Fragekarte braucht in diesem Plugin keinen Code. iMessage kann
 keine Karte darstellen, also postet idaria sie selbst als nummerierten Text über
-den Conversation-Send, merkt sich die offene Frage und macht aus einer passenden
+den Chat-Send, merkt sich die offene Frage und macht aus einer passenden
 getippten Antwort (`2`, `1,3`, `Ja`, ...) das typisierte `card_answer`,
 deterministisch und ohne Modell. Dafür muss idaria die Antwort sehen: Das Plugin
 meldet jede angenommene eingehende Nachricht als `created`-Chat-Nachricht
@@ -336,14 +336,14 @@ meldet jede angenommene eingehende Nachricht als `created`-Chat-Nachricht
 Line ist, Autor ist die von Sendblue genannte Nummer). Sendblue liefert keine
 Reply-to-Nachrichten-ID, `replyToMessageId` wird also nie gesetzt; bei genau einer
 offenen Frage im Chat reicht die adressierte Antwort. Das Plugin meldet die Nachricht mit
-`reportConversationMessage` und wartet auf das Urteil des Kernels, bevor es einen
+`reportChatMessage` und wartet auf das Urteil des Kernels, bevor es einen
 Turn startet: Hat idaria die Nachricht als getippte Antwort genommen
 (`answeredCard`), startet **kein Turn** (keine Bestätigung, keine Agentenantwort;
 der Agent antwortet nicht zusätzlich auf „2“). Das Warten ist auf 1,5 s begrenzt:
 Ein langsamer oder fehlschlagender Report heißt „nicht verbraucht“, und der Turn
 läuft. Liest idaria alle Nachrichten eines Chats selbst
-(`conversationDelivery` ist `all`), ist das Event der einzige Weg und es startet
-kein Turn. Auf einem Kernel ohne `reportConversationMessage` wird die Nachricht
+(`chatDelivery` ist `all`), ist das Event der einzige Weg und es startet
+kein Turn. Auf einem Kernel ohne `reportChatMessage` wird die Nachricht
 ohne Warten gemeldet und der Turn läuft wie bisher.
 
 ## Erinnerungen und Routinen
