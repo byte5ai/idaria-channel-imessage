@@ -29,7 +29,7 @@ export interface AnswersRouterDeps {
    *  the page/JSON), e.g. `/api/imessage`. */
   routePrefix: string;
   /** The configured Sendblue line (`from_number`). Rendered into the page as
-   *  the `sms:` deep link back to the conversation — it is the other end of
+   *  the `sms:` deep link back to the chat — it is the other end of
    *  the thread, unlike `entry.conversationId` (the recipient's own number).
    *  Omitted → the page falls back to a written "go back" instruction. */
   returnNumber?: string | null;
@@ -40,8 +40,8 @@ export interface AnswersRouterDeps {
    *  Omitted → no og:image and the asset route 404s. */
   ogAssetsPath?: string;
   /**
-   * Drive one orchestrator turn for an accepted reply. Called DETACHED after
-   * the 202 — an orchestrator turn can take longer than any sane HTTP
+   * Drive one agent turn for an accepted reply. Called DETACHED after
+   * the 202 — an agent turn can take longer than any sane HTTP
    * timeout. Must not throw (mirrors the webhook's handleInbound contract).
    */
   onReply: (entry: AnswerEntry, option: { label: string; value: string }) => Promise<void>;
@@ -153,8 +153,8 @@ export function createAnswersRouter(deps: AnswersRouterDeps): Router {
         break;
     }
 
-    // 202 immediately — the orchestrator turn runs detached and its answer
-    // arrives via Sendblue in the iMessage conversation, not on this response.
+    // 202 immediately — the agent turn runs detached and its answer
+    // arrives via Sendblue in the iMessage chat, not on this response.
     res.status(202).json({ ok: true, state: 'answered', echo: result.option.label });
 
     void deps.onReply(result.entry, result.option).catch((err) => {

@@ -8,7 +8,7 @@ export interface AdminRouterDeps {
   state: ChannelState;
   /** True during the kernel's admin-route smoke probe — return mock data. */
   smokeMode: boolean;
-  /** The webhook path template shown to the operator (secret NOT substituted —
+  /** The webhook path template shown to the administrator (secret NOT substituted —
    *  the page never sees the real token). */
   webhookPath: string;
 }

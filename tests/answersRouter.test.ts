@@ -154,14 +154,14 @@ describe('POST /answers/:token/reply', () => {
     assert.equal(replies.length, 1, 'only the single accepted pick drove a turn');
   });
 
-  it('409s after a plain-text reply resolved the conversation', async () => {
+  it('409s after a plain-text reply resolved the chat', async () => {
     const entry = store.create('+491701234567', CHOICE);
     store.resolveOpenForConversation('+491701234567', 'text');
     assert.equal((await post(entry.token, { value: 'slot-di' })).status, 409);
   });
 });
 
-describe('answer page — return-to-conversation deep link', () => {
+describe('answer page — return-to-chat deep link', () => {
   // The confirmation hands the user back to the thread. The link target is the
   // Sendblue line (`from_number`), never the recipient's own conversationId —
   // that would open a thread with themselves.

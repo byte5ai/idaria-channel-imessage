@@ -7,7 +7,7 @@
  *    (`beginRoutineTurn`): who the person is and where a later delivery goes.
  *    Only then does the kernel offer the agent its trigger tools and
  *    `manage_routine`. The delivery ref is the generic channel shape naming
- *    the conversation (the sender's number; iMessage here is 1:1 only). Every
+ *    the chat (the sender's number; iMessage here is 1:1 only). Every
  *    agent shares the one Sendblue line, so the ref never names a bot.
  *  - The proactive send (`publishProactiveSend('imessage', …)`) delivers a
  *    trigger's or routine's message to that number through the one emitter:
@@ -86,7 +86,7 @@ export interface IMessageProactiveSendDeps {
 export function createIMessageProactiveSend(deps: IMessageProactiveSendDeps): ProactiveSend {
   return async (conversationRef, message) => {
     const ref = parseDeliveryRef(conversationRef);
-    if (!ref) throw new Error('not an iMessage delivery: the ref names no iMessage conversation');
+    if (!ref) throw new Error('not an iMessage delivery: the ref names no iMessage chat');
     if (ref.asChannelKey !== undefined) {
       throw new Error(`this iMessage installation is one line and runs no bot '${ref.asChannelKey}'; nothing was sent`);
     }

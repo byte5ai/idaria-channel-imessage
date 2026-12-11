@@ -3,7 +3,7 @@ import type { ConversationMessageEvent } from '@idaria/channel-sdk';
 import type { SendbluePayload } from './inbound.js';
 
 /**
- * An inbound iMessage as a `created` conversation message (spec 2042
+ * An inbound iMessage as a `created` chat message (spec 2042
  * criterion 30). The kernel keeps the open question of a card or poll it posted
  * as numbered text and turns a matching typed reply into the `card_answer`
  * itself; for that it has to SEE the reply, so the channel reports every
@@ -11,7 +11,7 @@ import type { SendbluePayload } from './inbound.js';
  * subscription of the receiving identity and drops it otherwise.
  *
  * Every iMessage here is a direct message to the Sendblue line, so it addresses
- * the bot (`addressedToBot: true`): with one open question in the conversation
+ * the bot (`addressedToBot: true`): with one open question in the chat
  * that is what lets a bare "2" answer it. Sendblue reports no reply-to message
  * id, so `replyToMessageId` is never set. The author is the number Sendblue
  * states, never anything from the text.

@@ -119,7 +119,7 @@ describe('resolveAgentForTurn — bound or reject, never a fallback', () => {
     assert.equal(asked, 0);
   });
 
-  it('a host with neither resolver nor orchestrator is a failure, not a silent drop', () => {
+  it('a host with neither resolver nor agent runtime is a failure, not a silent drop', () => {
     const r = resolveAgentForTurn(() => undefined, ['S'], () => undefined);
     assert.equal(r.kind, 'resolver-failed');
   });

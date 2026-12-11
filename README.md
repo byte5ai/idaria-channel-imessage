@@ -10,7 +10,7 @@ An idaria channel plugin that connects Apple iMessage to your agent team via the
 [![Built for idaria](https://img.shields.io/badge/built%20for-idaria-2496ED.svg)](https://github.com/byte5ai/idaria)
 [![TypeScript](https://img.shields.io/badge/built%20with-TypeScript-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-[**Main repo**](https://github.com/byte5ai/idaria) · [**Website**](https://idaria.ai) · [**Plugin hub**](https://hub.idaria.ai) · [**What it does**](#what-it-does) · [**Install**](#install)
+[**Main repo**](https://github.com/byte5ai/idaria) · [**Website**](https://idaria.ai) · [**idaria Hub**](https://hub.idaria.ai) · [**What it does**](#what-it-does) · [**Install**](#install)
 
 🇩🇪 Diese Anleitung gibt es auch [auf Deutsch](./README.de.md).
 
@@ -24,7 +24,7 @@ idaria is a self-hostable agentic OS: compose multi-agent teams from signed plug
 
 Connects iMessage to idaria through Sendblue, a hosted iMessage relay with a REST API. One-to-one chats sent to your Sendblue line are routed to your agents, and the reply comes back in the same chat (with a best-effort typing indicator while the agent thinks). You can limit access with a phone-number allowlist. Group chats are not supported and are dropped. Users choose the agent they talk to with `/agent <Name>` (see [Agents as colleagues](#agents-as-colleagues)).
 
-> ⚠️ **Note:** Apple offers no public iMessage API — Sendblue is an unofficial relay, so continuity depends on the provider. The connector is provider-swappable: only the thin REST client (`src/sendblueClient.ts`) is Sendblue-specific.
+> ⚠️ **Note:** Apple offers no public iMessage API — Sendblue is an unofficial relay, so continuity depends on the provider. The plugin is provider-swappable: only the thin REST client (`src/sendblueClient.ts`) is Sendblue-specific.
 
 ## How it works in idaria
 
@@ -34,17 +34,17 @@ A channel plugin (`kind: channel`). The idaria kernel activates it from `manifes
 POST /api/imessage/webhook/:token
 ```
 
-via `ctx.routes.register` with `auth: 'custom'`. Sendblue has no idaria login, so the manifest declares `/api/imessage` under `permissions.public_paths`; idaria serves that prefix without an operator session only once the operator has granted it (see [Install](#install)). Every inbound Sendblue webhook is verified with a timing-safe shared-secret check (the `:token` path segment — or any request-header value — must equal the configured `webhook_secret`), answered with `200` immediately, and processed asynchronously: status callbacks / echoes / groups / duplicates are filtered, the message becomes an `IncomingTurn` (`channelType: imessage`), the agent answers, and the rendered plain-text reply is sent back through `POST {api_base_url}/api/send-message`.
+via `ctx.routes.register` with `auth: 'custom'`. Sendblue has no idaria login, so the manifest declares `/api/imessage` under `permissions.public_paths`; idaria serves that prefix without an administrator session only once the administrator has granted it (see [Install](#install)). Every inbound Sendblue webhook is verified with a timing-safe shared-secret check (the `:token` path segment — or any request-header value — must equal the configured `webhook_secret`), answered with `200` immediately, and processed asynchronously: status callbacks / echoes / groups / duplicates are filtered, the message becomes an `IncomingTurn` (`channelType: imessage`), the agent answers, and the rendered plain-text reply is sent back through `POST {api_base_url}/api/send-message`.
 
-It needs an LLM provider assigned to the agent runtime first.
+It needs a model provider assigned to the agent runtime first.
 
 ## Install
 
-1. Install from the [plugin hub](https://hub.idaria.ai) in the idaria admin UI (Store, Upload), or drop the built ZIP in directly.
+1. Install from the [idaria Hub](https://hub.idaria.ai) in the idaria admin UI (Store, Upload), or drop the built ZIP in directly.
 2. Create a [Sendblue](https://sendblue.com) account, note your line number (E.164) and copy the **API Key ID** / **API Secret Key** from the dashboard.
 3. Generate a long random webhook secret yourself (e.g. `openssl rand -hex 32`).
 4. Fill in the setup fields (below) and start the plugin.
-5. Grant the public path. The install dialog asks whether the plugin may serve `/api/imessage` without an operator session; if you skipped it, open the plugin page → **Grants** and grant it there. Until you do, no route under `/api/imessage` is reachable — Sendblue's deliveries and every answer link fail. The plugin authenticates each of those requests itself (webhook secret, single-use answer-link token); the admin UI under `/api/imessage-channel` is not part of the grant and stays behind the login.
+5. Grant the public path. The install dialog asks whether the plugin may serve `/api/imessage` without an administrator session; if you skipped it, open the plugin page → **Grants** and grant it there. Until you do, no route under `/api/imessage` is reachable — Sendblue's deliveries and every answer link fail. The plugin authenticates each of those requests itself (webhook secret, single-use answer-link token); the admin UI under `/api/imessage-channel` is not part of the grant and stays behind the login.
 6. In the Sendblue dashboard, register the receive webhook:
    `https://<PUBLIC_BASE_URL>/api/imessage/webhook/<webhook_secret>`
    If Sendblue offers a separate webhook-secret field, put the same token there too.
@@ -88,7 +88,7 @@ https://<public_base_url>/api/imessage/a/<token>
 ```
 
 Tapping it opens a self-contained selection page in the browser; the pick is
-POSTed back and injected into the **same iMessage conversation session** — the next
+POSTed back and injected into the **same iMessage chat session** — the next
 answer arrives in iMessage as usual. Replying by text always keeps working;
 a text reply invalidates the pending link (a later tap shows "already
 answered"). The token is 128-bit random, single-use, TTL-bound, and the only
@@ -98,7 +98,7 @@ answer by fetching the page.
 
 After a pick, the page replaces the question with a confirmation and offers a
 `sms:` link back to the configured `from_number` — the thread the answer
-arrives in — so the user is handed back to the conversation instead of being
+arrives in — so the user is handed back to the chat instead of being
 left in the browser. The page follows idaria's Lume design language; it carries
 its own token copy because it ships without external assets.
 
@@ -111,7 +111,7 @@ before you rely on answer links:
   host, or toggling the plugin drops the store, so a link the user received a
   minute ago answers with "link not found" regardless of the configured TTL.
   Treat `answer_link_ttl_hours` as an upper bound.
-- **More than one middleware replica breaks links and can duplicate turns.** A
+- **More than one kernel replica breaks links and can duplicate turns.** A
   token minted on replica A is unknown to replica B, so a tap that the load
   balancer routes to B 404s. Likewise, Sendblue retries an inbound delivery up
   to 3x; a retry landing on a replica that never saw the original is not
@@ -147,11 +147,11 @@ hold several lines, chooses the sending line with `from_number` and reports the
 receiving line as `sendblue_number` in the inbound webhook. A plugin could
 therefore run one line per agent. This one does not, because:
 
-- every further line is a separate Sendblue line for the operator, and the
+- every further line is a separate Sendblue line for the administrator, and the
   provider does not publish multi-line pricing (it appears to be a sales
   conversation, partly an enterprise feature): check Sendblue's current terms;
 - sessions, answer links and the allowlist are keyed on the sender's number
-  today, so a second line needs a new conversation key (line + sender) or two
+  today, so a second line needs a new chat key (line + sender) or two
   agents would share one chat history;
 - idaria has no contract yet for "this line **is** that agent's identity" that
   outranks a user's selection (see the open questions of the 0.4.0 PR).
@@ -159,7 +159,7 @@ therefore run one line per agent. This one does not, because:
 Instead the user picks the agent by text, in the 1:1 chat:
 
 ```
-/agent Mira     use Mira in this conversation
+/agent Mira     use Mira in this chat
 /agent          clear my choice (the binding applies again)
 /agents         list the agents available to me here
 ```
@@ -185,8 +185,8 @@ e-mail.
 
 Plain text, as a colleague would write it:
 
-- the answer text; **no name line** while one agent talks in the conversation.
-  A line `Mira:` appears only when a second agent has spoken in the conversation
+- the answer text; **no name line** while one agent talks in the chat.
+  A line `Mira:` appears only when a second agent has spoken in the chat
   or the speaker changed (the speaker history is in memory: after a restart the
   next answer may carry one line too many, never one too few);
 - a consulted colleague's delivered contribution is not repeated; only the
@@ -194,8 +194,8 @@ Plain text, as a colleague would write it:
 - a notice of idaria itself (agent disabled, not available to you, ...) is its
   own text, never under an agent's name;
 - a choice is a numbered list; replying with the number answers it;
-- the AI disclosure line is part of the text as the operator's disclosure
-  frequency setting says. No follow-up lists, verifier badges, source chips or
+- the AI disclosure line is part of the text as the administrator's disclosure
+  frequency setting says. No follow-up lists, fact-check badges, source chips or
   "shorter / more detail" prompts; the details stay in idaria and can be asked
   for in words.
 
@@ -209,7 +209,7 @@ channel resolver no agent is known beforehand and no acknowledgement is sent
 
 An answer that carries no speaker, and for which the resolver named none, is
 **withheld**: the sender gets a short system notice that something went wrong, the
-operator log gets an error. A path that cannot name its speaker cannot emit.
+administrator's log gets an error. A path that cannot name its speaker cannot emit.
 
 ### Groups
 
@@ -217,27 +217,27 @@ Group chats are not supported: they are dropped (`src/inbound.ts`), so no
 agent is present in a group and no roster provider is needed. Agents work in
 1:1 chats only.
 
-## Agent binding (operator channels dashboard)
+## Agent binding (administrator's channels dashboard)
 
-The plugin contributes its configured line to the operator channels dashboard
+The plugin contributes its configured line to the administrator's channels dashboard
 (`GET /api/v1/operator/channels`), so the line is a pickable binding key.
 Per turn the plugin asks idaria's channel resolver with the sender's number
 first and the line second, and passes the sender's principal. The resolver
 answers `bound` or `reject`; there is no fallback agent. The first key that
 binds decides. A user's own selection (`/agent`), a binding and the
 default-agent table are applied by the resolver within one key. If the agent
-that was addressed or bound may not serve the conversation (disabled, deleted,
+that was addressed or bound may not serve the chat (disabled, deleted,
 not available to the sender), the sender gets idaria's system notice naming it,
 and no other agent answers in its place: that reject ends the search. If nothing
 addresses an agent at all, the sender is told that no Agent is assigned (the
 line key is still tried before). On a reject no agent runs; only a `system`
 message goes out, never an agent's words. On a host without the multi-Agent
-registry, its single agent runtime answers every conversation.
+registry, its single agent runtime answers every chat.
 
-**Selection key.** idaria ties an agent selection to the narrowest conversation
+**Selection key.** idaria ties an agent selection to the narrowest chat
 key of the turn (the `channelKey` of the resolve call) plus the sender's
 principal. In an iMessage chat that key is the **sender's number**: it is the
-conversation, and it is what the plugin passes first, so a user's `/agent`
+chat, and it is what the plugin passes first, so a user's `/agent`
 selection and a binding on a sender number both live there. The **line** is the
 second key, kept because the channel directory lists it as a binding key. Rank:
 
@@ -258,7 +258,7 @@ person's language, so idaria's notices come in its default.
 
 ## Proactive messages, polls and question cards
 
-A facilitation or a Conductor step can post into an iMessage conversation: the
+A moderation or a Conductor step can post into an iMessage chat: the
 channel registers TargetedSend and ConversationSend providers that deliver plain
 text (attachments go out as link lines, there is no outbound media; a principal is
 addressed as `user:custom:<number>`; numbers outside the `allowlist` are refused
@@ -271,15 +271,15 @@ card, so idaria itself posts it as numbered text through the conversation send,
 remembers the open question and turns a fitting typed reply (`2`, `1,3`, `Ja`,
 ...) into the typed `card_answer`, deterministically and without a model. For that
 it has to see the reply, so the plugin reports every accepted inbound message as a
-`created` conversation message: direct, `addressedToBot: true` (every iMessage is a
+`created` chat message: direct, `addressedToBot: true` (every iMessage is a
 direct message to the line), author the number Sendblue states. Sendblue reports no
 reply-to message id, so `replyToMessageId` is never set; with one open question in
-the conversation the addressed reply is enough. The plugin reports the message with
+the chat the addressed reply is enough. The plugin reports the message with
 `reportConversationMessage` and waits for the kernel's verdict before starting a
 turn: when idaria took the message as the typed answer (`answeredCard`), **no turn
 starts** (no acknowledgement, no agent answer; the agent does not also answer
 "2"). The wait is capped at 1.5 s: a slow or failing report means "not consumed"
-and the turn runs. Where idaria reads every message of a conversation itself
+and the turn runs. Where idaria reads every message of a chat itself
 (`conversationDelivery` is `all`) the event is the only path and no turn is
 started. On a kernel without `reportConversationMessage` the message is emitted
 without waiting and the turn runs as before.
@@ -297,7 +297,7 @@ An agent can set a reminder, a trigger or a recurring routine for you in an iMes
 
 Treat the channel as **opt-in**: enable it deliberately, inform the people who
 will text the line that a relay provider processes the content, and use the
-`allowlist` to keep the audience explicit. idaria's outbound privacy-guard
+`allowlist` to keep the audience explicit. idaria's outbound Privacy Shield
 masking applies to iMessage exactly as to every other external channel — it
 runs in the agent runtime's answer path, before this plugin renders and sends.
 

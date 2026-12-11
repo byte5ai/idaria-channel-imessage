@@ -10,7 +10,7 @@ import {
 /**
  * Which agent a turn belongs to (spec 2042 §5.6, INV-1/6/7). The kernel's
  * `channelResolver@1` decides; this module only asks it for the keys an
- * iMessage conversation has and turns the answers into one route.
+ * iMessage chat has and turns the answers into one route.
  *
  * The decision is `bound` or `reject`; there is no fallback agent. A `reject`
  * still carries the resolver's ChatAgent: it carries out `/agent <name>`,
@@ -22,8 +22,8 @@ export type { ChannelResolveResult, ChannelRouteContext };
 
 /**
  * The agent answers. `speaker` is who the resolver named before the answer
- * (absent on a host without a resolver, where the deployment's one
- * orchestrator answers and the answer has to carry its own speaker).
+ * (absent on a host without a resolver, where the instance's one
+ * agent runtime answers and the answer has to carry its own speaker).
  */
 export interface AgentRoute {
   readonly kind: 'agent';
@@ -58,8 +58,8 @@ export type RouteLookup = (key: string, context: ChannelRouteContext) => Channel
 
 /**
  * Resolve a turn's agent. `channelKeys` are tried most specific first: the
- * sender's number (the narrowest conversation key of an iMessage chat, where a
- * selection and a binding live), then the line (a binding an operator set on
+ * sender's number (the narrowest chat key of an iMessage chat, where a
+ * selection and a binding live), then the line (a binding an administrator set on
  * the key the channel directory lists). The first key that resolves `bound`
  * decides.
  *
@@ -72,7 +72,7 @@ export type RouteLookup = (key: string, context: ChannelRouteContext) => Channel
  *
  * `getDefaultAgent` is consulted ONLY when the host publishes no resolver
  * (`lookup` answers `undefined`): a host without a multi-agent registry, where
- * the singleton `chatAgent@1` is the deployment's one orchestrator. With a
+ * the singleton `chatAgent@1` is the instance's one agent runtime. With a
  * resolver the singleton is never used, not even after a refusal: since S1 it
  * answers every non-canvas turn with the `no_agent` notice.
  */
@@ -91,7 +91,7 @@ export function resolveAgentForTurn(
         const agent = getDefaultAgent();
         return agent
           ? { kind: 'agent', agent }
-          : { kind: 'resolver-failed', error: 'no channel resolver and no orchestrator service available' };
+          : { kind: 'resolver-failed', error: 'no channel resolver and no agent runtime service available' };
       }
       if (result.decision === 'bound' && result.chatAgent) {
         return {

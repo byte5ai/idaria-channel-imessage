@@ -7,7 +7,7 @@ import { createIMessageProactiveSend, createIMessageRoutineTurn } from '../src/i
 
 /**
  * Triggers and routines on iMessage (spec 2042 §5.12, idaria#1086): the turn
- * files the conversation as a generic channel ref, and a delivery goes to that
+ * files the chat as a generic channel ref, and a delivery goes to that
  * number through the one emitter, under the same allowlist as every send.
  */
 
