@@ -67,7 +67,7 @@ describe('plain text answer (criteria 29, 30)', () => {
     assert.equal(say(MIRA, 'u'), 'Hallo.');
     assert.equal(say(MIRA, 'u'), 'Hallo.');
     assert.equal(say(BEN, 'u'), 'Ben: Hallo.', 'the speaker changed');
-    assert.equal(say(BEN, 'v'), 'Hallo.', 'another conversation has its own history');
+    assert.equal(say(BEN, 'v'), 'Hallo.', 'another chat has its own history');
   });
 });
 

@@ -1,7 +1,7 @@
 import type { OutgoingInteractive } from '@idaria/channel-sdk';
 
 /**
- * The question a conversation is waiting on, kept so a typed number can be
+ * The question a chat is waiting on, kept so a typed number can be
  * turned back into the option it names (spec 2042 §5.14 channel parity: a card
  * is answered through plain text). The card is rendered as a numbered list
  * (`1) Di 10:00`); the model never saw that numbering, so a bare "2" has to be
@@ -56,7 +56,7 @@ export class PendingChoices {
   /**
    * The reply as the turn text. A bare number that names an option becomes that
    * option's value; anything else passes unchanged. The question is consumed
-   * either way: the conversation has moved on.
+   * either way: the chat has moved on.
    */
   resolve(conversationKey: string, reply: string): string {
     const options = this.#byConversation.get(conversationKey);

@@ -104,7 +104,7 @@ const stageDir = join(pkgRoot, 'out', stageName);
 rmSync(stageDir, { recursive: true, force: true });
 mkdirSync(stageDir, { recursive: true });
 
-// README.de.md ships too: it is the primary-language doc for this connector,
+// README.de.md ships too: it is the primary-language doc for this plugin,
 // and `.md` is in the host's served-extension allowlist.
 const INCLUDE = [
   'manifest.yaml',

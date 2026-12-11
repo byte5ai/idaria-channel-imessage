@@ -12,10 +12,10 @@ import { logPlatformError, platformErrorStatus, platformErrorText } from './plat
 import type { SendblueClient } from './sendblueClient.js';
 
 /**
- * Proactive sends into an iMessage conversation (spec 2042 §5.8): the
- * Facilitator's nudges, Conductor reports. The kernel resolves a principal to
+ * Proactive sends into an iMessage chat (spec 2042 §5.8): the
+ * moderator's nudges, Conductor reports. The kernel resolves a principal to
  * ONE user and hands the provider that user's `user:custom:<number>`; a
- * conversation is the sender's number (iMessage here is 1:1 only), so both
+ * chat is the sender's number (iMessage here is 1:1 only), so both
  * providers deliver to the same place.
  *
  * What the providers DECLARE is what they do, which is plain text: no `poll`,
@@ -106,7 +106,7 @@ export function createTargetedSendProvider(deps: SendProviderDeps): TargetedSend
   };
 }
 
-/** Post into a conversation: here the sender's number, the only kind there is. */
+/** Post into a chat: here the sender's number, the only kind there is. */
 export function createConversationSendProvider(deps: SendProviderDeps): ConversationSendProvider {
   return {
     channelType: 'imessage',

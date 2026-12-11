@@ -120,7 +120,7 @@ describe('manifest.yaml ↔ public paths', () => {
     assert.ok(pluginSrc.includes(`const ADMIN_ROUTE_PREFIX = '${ADMIN_PREFIX}'`));
     assert.ok(
       !publicPaths.some((p) => isUnder(ADMIN_PREFIX, p)),
-      'the admin UI must stay behind the operator session',
+      'the admin UI must stay behind the administrator session',
     );
   });
 });

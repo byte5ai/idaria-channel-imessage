@@ -38,7 +38,7 @@ describe('AnswerStore — create / get', () => {
     assert.equal(store.get('unknown'), undefined);
   });
 
-  it('supersedes a previous open entry of the same conversation', () => {
+  it('supersedes a previous open entry of the same chat', () => {
     const { store } = makeStore();
     const first = store.create('+491701', CHOICE);
     const other = store.create('+491999', CHOICE);
@@ -46,7 +46,7 @@ describe('AnswerStore — create / get', () => {
     assert.equal(first.state, 'answered');
     assert.equal(first.answeredVia, 'superseded');
     assert.equal(second.state, 'open');
-    assert.equal(other.state, 'open', 'foreign conversations stay untouched');
+    assert.equal(other.state, 'open', 'foreign chats stay untouched');
   });
 
   it('expires an entry lazily once the TTL passed', () => {
@@ -82,8 +82,8 @@ describe('AnswerStore — reply', () => {
   });
 });
 
-describe('AnswerStore — conversation resolution (text reply wins)', () => {
-  it('terminally resolves every open entry of the conversation', () => {
+describe('AnswerStore — chat resolution (text reply wins)', () => {
+  it('terminally resolves every open entry of the chat', () => {
     const { store } = makeStore();
     const entry = store.create('+491701', CHOICE);
     const other = store.create('+491999', CHOICE);

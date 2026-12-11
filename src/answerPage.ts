@@ -13,7 +13,7 @@ import type { AnswerEntry } from './answerStore.js';
  * luminosity (gradient pairs), accent-as-illumination (two-stop glow),
  * directional borders (top edge catches light), radius scale 6/8/12.
  *
- * Token duplication is deliberate and unavoidable here: the operator UI keeps
+ * Token duplication is deliberate and unavoidable here: the admin UI keeps
  * the tokens in `web-ui/app/_lib/theme.css`, but this page is a standalone
  * HTML string served by a plugin process that never loads that stylesheet.
  * The subset below is a copy of the light/dark pairs for the default palette
@@ -24,7 +24,7 @@ import type { AnswerEntry } from './answerStore.js';
  *   - the system font stack instead of self-hosted Geist.
  *
  * After a successful reply the page does NOT stay on the question: it hands
- * the user back to the conversation. The question screen is replaced by a
+ * the user back to the chat. The question screen is replaced by a
  * confirmation with a `sms:` deep link to the Sendblue line — the thread the
  * answer actually arrives in. Leaving the answered question on screen reads
  * as "nothing happened" and strands the user in Safari.
@@ -37,7 +37,7 @@ export interface AnswerPageView {
   replyPath: string;
   /**
    * The Sendblue line in E.164 (`from_number`) — the OTHER end of the
-   * conversation, and therefore the `sms:` deep-link target that returns the
+   * chat, and therefore the `sms:` deep-link target that returns the
    * user to the right thread. NOT `entry.conversationId`: that is the
    * recipient's own number, which would open a thread with themselves.
    * Empty/missing → the return button is replaced by a written instruction.
@@ -76,8 +76,8 @@ export function renderAnswerPage(view: AnswerPageView): string {
     main = notice(
       'Bereits beantwortet',
       entry.answeredVia === 'link'
-        ? 'Diese Frage wurde schon beantwortet. Die Unterhaltung geht in iMessage weiter.'
-        : 'Diese Frage wurde inzwischen in der Unterhaltung beantwortet oder von einer neueren Frage abgelöst. Es geht in iMessage weiter.',
+        ? 'Diese Frage wurde schon beantwortet. Der Chat geht in iMessage weiter.'
+        : 'Diese Frage wurde inzwischen im Chat beantwortet oder von einer neueren Frage abgelöst. Es geht in iMessage weiter.',
       smsLink,
     );
   } else {
@@ -342,7 +342,7 @@ function openCard(entry: AnswerEntry, replyPath: string, smsLink: string | null)
     ${buttons}
   </div>
   <p class="status sr-only" id="status" role="status" aria-live="polite"></p>
-  <p class="caption">Deine Auswahl wird in die iMessage-Unterhaltung übernommen.</p>
+  <p class="caption">Deine Auswahl wird in den iMessage-Chat übernommen.</p>
   <script>
     (function () {
       var replyPath = ${JSON.stringify(replyPath)};
@@ -363,7 +363,7 @@ function openCard(entry: AnswerEntry, replyPath: string, smsLink: string | null)
           ? '<div class="cta-row">'
             + '<a class="btn btn-primary" href="' + esc(smsLink) + '">Zurück zu iMessage &nbsp;&rsaquo;</a>'
             + '</div>'
-          : '<p class="caption">Tipp oben links auf &laquo; Messages, um zur Unterhaltung zurückzukehren.</p>';
+          : '<p class="caption">Tipp oben links auf &laquo; Messages, um zum Chat zurückzukehren.</p>';
         card.innerHTML =
           '<div class="done-view condense" id="done" tabindex="-1" role="status">'
           + '<div class="seal" aria-hidden="true">'
@@ -373,7 +373,7 @@ function openCard(entry: AnswerEntry, replyPath: string, smsLink: string | null)
           + '</div>'
           + '<h1>Antwort gesendet</h1>'
           + '<p class="body">Du hast <strong>' + esc(label) + '</strong> gewählt.</p>'
-          + '<p class="body">Die Unterhaltung geht in iMessage weiter — dort kommt gleich die Antwort an.</p>'
+          + '<p class="body">Der Chat geht in iMessage weiter — dort kommt gleich die Antwort an.</p>'
           + back
           + '</div>';
         var done = document.getElementById('done');
@@ -457,7 +457,7 @@ function openCard(entry: AnswerEntry, replyPath: string, smsLink: string | null)
 
 function notice(title: string, text: string, smsLink: string | null): string {
   // Terminal states strand the user in Safari just like a fresh answer does,
-  // so they get the same way back into the conversation.
+  // so they get the same way back into the chat.
   const back = smsLink
     ? `<div class="cta-row"><a class="btn btn-primary" href="${escapeAttr(smsLink)}">Zurück zu iMessage &nbsp;&rsaquo;</a></div>`
     : '';

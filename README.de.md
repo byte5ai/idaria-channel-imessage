@@ -14,7 +14,7 @@ send-message-Endpoint zurück.
 [![TypeScript](https://img.shields.io/badge/built%20with-TypeScript-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 [**Haupt-Repo**](https://github.com/byte5ai/idaria) ·
-[**Website**](https://idaria.ai) · [**Plugin-Hub**](https://hub.idaria.ai) ·
+[**Website**](https://idaria.ai) · [**idaria Hub**](https://hub.idaria.ai) ·
 [**Was es kann**](#was-es-kann) · [**Installation**](#installation)
 
 🇬🇧 This guide is also available [in English](./README.md).
@@ -32,7 +32,7 @@ aus iMessage erreichbar. Haupt-Repo:
 ## Was es kann
 
 Verbindet iMessage über Sendblue — einen gehosteten iMessage-Relay mit REST-API
-— mit idaria. Einzelchats an deine Sendblue-Line werden in den
+— mit idaria. Einzelchats an deine Sendblue-Line werden an
 deine Agenten geleitet, und die Antwort kommt im selben Chat zurück (mit
 Best-Effort-Tipp-Indikator, während der Agent nachdenkt). Den Zugriff kannst du
 mit einer Nummern-Allowlist begrenzen. Gruppenchats werden in v1 nicht
@@ -54,7 +54,7 @@ POST /api/imessage/webhook/:token
 
 Sendblue hat keinen idaria-Login. Das Manifest deklariert deshalb
 `/api/imessage` unter `permissions.public_paths`; idaria liefert dieses Präfix
-erst dann ohne Operator-Sitzung aus, wenn der Operator es freigegeben hat (siehe
+erst dann ohne Administrator-Sitzung aus, wenn der Administrator es freigegeben hat (siehe
 [Installation](#installation)).
 
 Jeder eingehende Sendblue-Webhook wird timing-sicher gegen das Shared-Secret
@@ -69,7 +69,7 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
 
 ## Installation
 
-1. Installiere über den [Plugin-Hub](https://hub.idaria.ai) in der
+1. Installiere über den [idaria Hub](https://hub.idaria.ai) in der
    idaria-Admin-UI (Store, Upload), oder lade das gebaute ZIP direkt hoch.
 2. Lege ein [Sendblue](https://sendblue.com)-Konto an, notiere deine Line-Nummer
    (E.164) und kopiere **API Key ID** / **API Secret Key** aus dem Dashboard.
@@ -77,7 +77,7 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
    `openssl rand -hex 32`).
 4. Fülle die Setup-Felder (unten) aus und starte das Plugin.
 5. Gib den öffentlichen Pfad frei. Der Installationsdialog fragt, ob das Plugin
-   `/api/imessage` ohne Operator-Sitzung ausliefern darf; wurde das
+   `/api/imessage` ohne Administrator-Sitzung ausliefern darf; wurde das
    übersprungen, öffne die Plugin-Seite → **Freigaben** und erteile die Freigabe
    dort. Bis dahin ist keine Route unter `/api/imessage` erreichbar — die
    Zustellungen von Sendblue und jeder Antwort-Link schlagen fehl. Jede dieser
@@ -134,7 +134,7 @@ https://<public_base_url>/api/imessage/a/<token>
 ```
 
 Ein Tap öffnet eine eigenständige Auswahlseite im Browser; die Auswahl wird
-per POST zurückgegeben und in **dieselbe iMessage-Konversations-Session** injiziert —
+per POST zurückgegeben und in **dieselbe iMessage-Chat-Session** injiziert —
 die nächste Antwort kommt wie gewohnt per iMessage. Antworten per Text
 funktioniert immer weiter; eine Text-Antwort invalidiert den offenen Link (ein
 späterer Tap zeigt „bereits beantwortet“). Das Token ist 128 Bit Zufall,
@@ -145,7 +145,7 @@ also nie „antworten“.
 
 Nach der Auswahl ersetzt die Seite die Frage durch eine Bestätigung und bietet
 einen `sms:`-Link auf die konfigurierte `from_number` an — den Thread, in dem
-die Antwort ankommt. Der User wird also zurück in die Unterhaltung geführt statt
+die Antwort ankommt. Der Nutzer wird also zurück in den Chat geführt statt
 im Browser zu stranden. Die Seite folgt der Lume-Designsprache von idaria; die
 **Design-Tokens** (Farben, Abstände, Typografie) sind als Kopie in die Datei
 eingebettet, weil sie ohne externe Assets ausgeliefert wird.
@@ -156,14 +156,14 @@ in der Plugin-Instanz: nichts wird persistiert, nichts geteilt. Zwei Folgen, die
 man vor dem Einsatz von Antwort-Links kennen sollte:
 
 - **Ein Neustart entwertet alle offenen Links.** Deploy, Host-Neustart oder
-  Plugin-Toggle verwerfen den Store — ein Link, den der User vor einer Minute
+  Plugin-Toggle verwerfen den Store — ein Link, den der Nutzer vor einer Minute
   bekommen hat, antwortet dann „Link nicht gefunden“, unabhängig von der TTL.
   `answer_link_ttl_hours` ist also eine Obergrenze, keine Zusage.
-- **Mehr als eine Middleware-Replica bricht Links und kann Turns doppeln.** Ein
+- **Mehr als eine Kernel-Replica bricht Links und kann Turns doppeln.** Ein
   auf Replica A erzeugtes Token kennt Replica B nicht — ein Tap, den der
   Load-Balancer auf B leitet, läuft auf 404. Ebenso wiederholt Sendblue eine
   eingehende Zustellung bis zu 3x; ein Retry auf einer Replica, die das
-  Original nie gesehen hat, gilt nicht als Duplikat und startet den
+  Original nie gesehen hat, gilt nicht als Duplikat und startet
   die Agent-Runtime ein zweites Mal.
 
 Bis der Store persistiert ist: diesen Channel auf einer einzelnen Replica
@@ -197,11 +197,11 @@ erlaubt mehrere Lines pro Konto, wählt die Sende-Line über `from_number` und
 meldet die empfangende Line als `sendblue_number` im Inbound-Webhook. Ein Plugin
 könnte also eine Line je Agent betreiben. Dieses tut es nicht, weil:
 
-- jede weitere Line für den Betreiber eine eigene Sendblue-Line ist und der
+- jede weitere Line für den Administrator eine eigene Sendblue-Line ist und der
   Provider keine Multi-Line-Preise veröffentlicht (offenbar Vertriebsgespräch,
   teils Enterprise-Funktion): aktuelle Sendblue-Konditionen prüfen;
 - Sessions, Antwort-Links und Allowlist heute auf der Absender-Nummer beruhen;
-  eine zweite Line braucht einen neuen Unterhaltungs-Key (Line + Absender),
+  eine zweite Line braucht einen neuen Chat-Key (Line + Absender),
   sonst teilten zwei Agenten einen Chatverlauf;
 - idaria noch keinen Vertrag für „diese Line **ist** die Identität jenes
   Agenten, vor der Auswahl eines Nutzers“ hat (siehe offene Fragen im
@@ -210,7 +210,7 @@ könnte also eine Line je Agent betreiben. Dieses tut es nicht, weil:
 Stattdessen wählt der Nutzer den Agenten per Text, im 1:1-Chat:
 
 ```
-/agent Mira     Mira in dieser Unterhaltung verwenden
+/agent Mira     Mira in diesem Chat verwenden
 /agent          meine Wahl aufheben (das Binding gilt wieder)
 /agents         die für mich hier verfügbaren Agenten auflisten
 ```
@@ -237,19 +237,19 @@ dran: Sendblue nennt eine Telefonnummer, nie eine verifizierte E-Mail.
 
 Klartext, so wie ein Kollege schreibt:
 
-- der Antworttext; **keine Namenszeile**, solange ein Agent in der Unterhaltung
-  spricht. Eine Zeile `Mira:` erscheint nur, wenn ein zweiter Agent in der
-  Unterhaltung gesprochen hat oder der Sprecher gewechselt hat (der Verlauf
+- der Antworttext; **keine Namenszeile**, solange ein Agent im Chat
+  spricht. Eine Zeile `Mira:` erscheint nur, wenn ein zweiter Agent im
+  Chat gesprochen hat oder der Sprecher gewechselt hat (der Verlauf
   liegt im Speicher: nach einem Neustart kann die nächste Antwort eine Zeile zu
   viel tragen, nie eine zu wenig);
 - der gelieferte Beitrag eines befragten Kollegen wird nicht wiederholt; nur
-  wenn die Rückfrage scheitert, erscheint die Fehlerzeile (ADR 0379);
+  wenn die Konsultation scheitert, erscheint die Fehlerzeile (ADR 0379);
 - eine Meldung von idaria selbst (Agent deaktiviert, für dich nicht verfügbar,
   ...) ist ein eigener Text, nie unter dem Namen eines Agenten;
 - eine Auswahl ist eine nummerierte Liste; die Antwort mit der Nummer
   beantwortet sie;
 - die KI-Kennzeichnung ist Teil des Textes, wie es die Häufigkeits-Einstellung
-  des Betreibers vorgibt. Keine Folgefragen-Listen, Prüf-Badges, Quellen-Chips
+  des Administrators vorgibt. Keine Folgefragen-Listen, Prüf-Badges, Quellen-Chips
   oder „Kürzer / Mehr Details“; die Details bleiben in idaria und lassen sich in
   Worten erfragen.
 
@@ -263,7 +263,7 @@ und es geht keine Bestätigung raus (der Tippindikator bleibt).
 
 Eine Antwort ohne Sprecher, zu der auch der Resolver keinen genannt hat, wird
 **zurückgehalten**: Der Absender erhält eine kurze System-Notiz, dass etwas schief
-ging, das Betreiber-Log einen Fehler. Ein Pfad, der seinen Sprecher nicht nennen
+ging, das Administrator-Log einen Fehler. Ein Pfad, der seinen Sprecher nicht nennen
 kann, darf nicht senden.
 
 ### Gruppen
@@ -272,28 +272,28 @@ Gruppenchats werden nicht unterstützt: Sie werden verworfen
 (`src/inbound.ts`), also ist in einer Gruppe kein Agent anwesend und es braucht
 keinen Roster-Provider. Agenten arbeiten nur in 1:1-Chats.
 
-## Agent-Bindings (Operator-Channels-Dashboard)
+## Agent-Bindings (Channels-Dashboard des Administrators)
 
-Das Plugin trägt die konfigurierte Line ins Operator-Channels-Dashboard ein
+Das Plugin trägt die konfigurierte Line ins Channels-Dashboard des Administrators ein
 (`GET /api/v1/operator/channels`) — die Line ist damit ein auswählbarer
 Binding-Key. Pro Turn fragt das Plugin idarias Channel-Resolver zuerst mit der
 Absender-Nummer, dann mit der Line und gibt den Principal des Absenders mit.
 Der Resolver antwortet `bound` oder `reject`; es gibt keinen Fallback-Agenten.
 Der erste Key, der bindet, entscheidet. Die eigene Auswahl eines Nutzers
 (`/agent`), ein Binding und die Default-Agent-Tabelle wendet der Resolver je Key
-an. Darf der angesprochene oder gebundene Agent die Unterhaltung nicht bedienen
+an. Darf der angesprochene oder gebundene Agent den Chat nicht bedienen
 (deaktiviert, gelöscht, für den Absender nicht verfügbar), erhält der Absender
 idarias System-Notiz mit dem Namen des Agenten, und kein anderer Agent antwortet
 an seiner Stelle: Dieses Reject beendet die Suche. Spricht gar nichts einen
 Agenten an, erfährt der Absender, dass kein Agent zugewiesen ist (vorher wird
 noch der Line-Key versucht). Bei einem Reject läuft kein Agent; es geht nur eine
 `system`-Nachricht raus, nie Worte eines Agenten. Auf einem Host ohne
-Multi-Agent-Registry beantwortet dessen einzige Agent-Runtime jede Unterhaltung.
+Multi-Agent-Registry beantwortet dessen einzige Agent-Runtime jeden Chat.
 
 **Auswahlschlüssel.** idaria hängt eine Agentenauswahl an den engsten
-Gesprächsschlüssel des Turns (der `channelKey` des Resolve-Aufrufs) plus den
+Chat-Schlüssel des Turns (der `channelKey` des Resolve-Aufrufs) plus den
 Principal des Absenders. In einem iMessage-Chat ist das die **Absender-Nummer**:
-sie ist das Gespräch und wird als Erstes übergeben, die `/agent`-Auswahl eines
+sie ist der Chat und wird als Erstes übergeben, die `/agent`-Auswahl eines
 Nutzers und ein Binding auf eine Absender-Nummer liegen also dort. Die **Line**
 ist der zweite Key, weil das Channel-Verzeichnis sie als Binding-Key listet.
 Rangfolge:
@@ -317,7 +317,7 @@ daher in seinem Standard.
 
 ## Proaktive Nachrichten, Umfragen und Fragekarten
 
-Eine Moderation oder ein Conductor-Schritt kann in eine iMessage-Unterhaltung
+Eine Moderation oder ein Conductor-Schritt kann in einen iMessage-Chat
 posten: Der Channel registriert TargetedSend- und ConversationSend-Provider, die
 Klartext liefern (Anhänge gehen als Linkzeilen raus, es gibt keine ausgehenden
 Medien; ein Principal wird als `user:custom:<Nummer>` angesprochen; Nummern
@@ -331,24 +331,24 @@ keine Karte darstellen, also postet idaria sie selbst als nummerierten Text übe
 den Conversation-Send, merkt sich die offene Frage und macht aus einer passenden
 getippten Antwort (`2`, `1,3`, `Ja`, ...) das typisierte `card_answer`,
 deterministisch und ohne Modell. Dafür muss idaria die Antwort sehen: Das Plugin
-meldet jede angenommene eingehende Nachricht als `created`-Konversationsnachricht
+meldet jede angenommene eingehende Nachricht als `created`-Chat-Nachricht
 (direkt, `addressedToBot: true`, weil jede iMessage eine Direktnachricht an die
 Line ist, Autor ist die von Sendblue genannte Nummer). Sendblue liefert keine
 Reply-to-Nachrichten-ID, `replyToMessageId` wird also nie gesetzt; bei genau einer
-offenen Frage in der Unterhaltung reicht die adressierte Antwort. Das Plugin meldet die Nachricht mit
+offenen Frage im Chat reicht die adressierte Antwort. Das Plugin meldet die Nachricht mit
 `reportConversationMessage` und wartet auf das Urteil des Kernels, bevor es einen
 Turn startet: Hat idaria die Nachricht als getippte Antwort genommen
 (`answeredCard`), startet **kein Turn** (keine Bestätigung, keine Agentenantwort;
 der Agent antwortet nicht zusätzlich auf „2“). Das Warten ist auf 1,5 s begrenzt:
 Ein langsamer oder fehlschlagender Report heißt „nicht verbraucht“, und der Turn
-läuft. Liest idaria alle Nachrichten einer Unterhaltung selbst
+läuft. Liest idaria alle Nachrichten eines Chats selbst
 (`conversationDelivery` ist `all`), ist das Event der einzige Weg und es startet
 kein Turn. Auf einem Kernel ohne `reportConversationMessage` wird die Nachricht
 ohne Warten gemeldet und der Turn läuft wie bisher.
 
 ## Erinnerungen und Routinen
 
-Ein Agent kann dir in einem iMessage-Chat eine Erinnerung, einen Trigger oder eine wiederkehrende Routine einrichten („erinnere mich morgen um neun“). Das Plugin öffnet bei jedem beantworteten Turn den Routinen-Scope des Kernels (`routinesIntegration.beginRoutineTurn`, nie bei einem abgelehnten), damit der Agent diese Werkzeuge dort angeboten bekommt, und registriert einen proaktiven Sender für `imessage`, damit die Zustellung später an dieselbe Nummer geht: die Nachricht eines Agenten mit Namenszeile, wo nötig, eine Nachricht des Systems (zum Beispiel eine Freigabeanfrage) als Klartext. Ein Lauf ohne Neuigkeiten sendet nichts. Eine Nummer, die nicht mehr auf der Allowlist steht, bekommt nichts; der Lauf schlägt stattdessen fehl. Braucht einen Kernel mit Datenbank (`routinesIntegration`); ohne ihn richten Agenten hier keine Erinnerungen ein, alles andere funktioniert wie bisher.
+Ein Agent kann dir in einem iMessage-Chat eine Erinnerung, einen Trigger oder eine wiederkehrende Routine einrichten („erinnere mich morgen um neun“). Das Plugin öffnet bei jedem beantworteten Turn den Routinen-Scope des Kernels (`routinesIntegration.beginRoutineTurn`, nie bei einem abgelehnten), damit der Agent diese Tools dort angeboten bekommt, und registriert einen proaktiven Sender für `imessage`, damit die Zustellung später an dieselbe Nummer geht: die Nachricht eines Agenten mit Namenszeile, wo nötig, eine Nachricht des Systems (zum Beispiel eine Genehmigungsanfrage) als Klartext. Ein Lauf ohne Neuigkeiten sendet nichts. Eine Nummer, die nicht mehr auf der Allowlist steht, bekommt nichts; der Lauf schlägt stattdessen fehl. Braucht einen Kernel mit Datenbank (`routinesIntegration`); ohne ihn richten Agenten hier keine Erinnerungen ein, alles andere funktioniert wie bisher.
 
 ## Datenschutz & Datentransit
 
@@ -361,7 +361,7 @@ Ein Agent kann dir in einem iMessage-Chat eine Erinnerung, einen Trigger oder ei
 Behandle den Channel als **Opt-in**: aktiviere ihn bewusst, informiere die
 Personen, die die Line anschreiben, dass ein Relay-Provider die Inhalte
 verarbeitet, und halte den Kreis mit der `allowlist` explizit. idarias
-Outbound-Privacy-Guard-Maskierung greift bei iMessage genau wie bei jedem
+Outbound-Privacy-Shield-Maskierung greift bei iMessage genau wie bei jedem
 anderen externen Channel — sie läuft im Antwort-Pfad der Agent-Runtime, bevor
 dieses Plugin rendert und sendet.
 

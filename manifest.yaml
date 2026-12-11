@@ -5,8 +5,8 @@ schema_version: "1"
 # ---------------------------------------------------------------------------
 # Schema of truth: docs/harness-platform/manifest-schema.v1.yaml (section 14).
 # A channel ROUTES turns — it has NO capabilities / playbook of its own. It
-# receives Sendblue inbound-message webhooks, translates them to the core
-# IncomingTurn shape, drives the orchestrator, and sends the answer back via
+# receives Sendblue inbound-message webhooks, translates them to the kernel's
+# IncomingTurn shape, drives the agent runtime, and sends the answer back via
 # Sendblue's send-message REST endpoint.
 # ===========================================================================
 
@@ -16,7 +16,7 @@ identity:
   domain: "imessage"
   name: "iMessage"
   version: "0.7.0" # === package.json "version"
-  # Every text an operator sees is an { en, de } map (byte5ai/idaria#1401). A
+  # Every text an administrator sees is an { en, de } map (byte5ai/idaria#1401). A
   # bare string would be read as English and shown as written in every UI
   # language.
   description:
@@ -54,12 +54,12 @@ depends_on: []
 # Kernel capabilities consumed via ctx.services. The kernel's service gate
 # (idaria#838) rejects any ctx.services.get(<name>) whose name is not declared
 # here, so the list must mirror what plugin.ts actually resolves:
-#   chatAgent                — hard; ONLY the single orchestrator of a host without
+#   chatAgent                — hard; ONLY the single agent runtime of a host without
 #                              a channel resolver. With a resolver (S1) every turn,
 #                              a refusal included, uses the resolve result's
 #                              ChatAgent; chatAgent@1 then refuses non-canvas turns.
 #   channelResolver          — optional; Agent-binding routing (line / sender).
-#   channelDirectoryRegistry — optional; lists the line in the operator
+#   channelDirectoryRegistry — optional; lists the line in the administrator's
 #                              channels dashboard as a pickable binding key.
 #                              Bound to this plugin (idaria ADR 0446): takes the
 #                              directory of `imessage` only while this plugin
@@ -123,7 +123,7 @@ setup:
 
       ### 4. Grant the public path
       Sendblue and the people tapping an answer link have no idaria login, so
-      this plugin asks to serve `/api/imessage` without an operator session.
+      this plugin asks to serve `/api/imessage` without an administrator session.
       The install dialog asks for that grant; if you skipped it, open the
       plugin page → **Grants** and grant `/api/imessage`. Until you do, every
       route under it — the webhook included — is not reachable at all and
@@ -141,13 +141,13 @@ setup:
       `https://idaria.example.com`), an answer with a choice card additionally
       carries a link: it opens a selection page in the browser and the pick
       flows back into the same iMessage
-      conversation. Leave the field empty to disable — choices then degrade to
+      chat. Leave the field empty to disable — choices then degrade to
       the plain "reply with one of these" text as before. **Answer link TTL**
       controls how long such a link stays answerable (hours, default 24).
 
       > ⚠️ Open answer links live in memory inside this plugin instance. A
       > restart or redeploy voids every outstanding link before its TTL, and
-      > running more than one middleware replica breaks links (a token minted
+      > running more than one kernel replica breaks links (a token minted
       > on one replica is unknown to the others) and can process an inbound
       > message twice. Run this channel on a single replica.
 
@@ -165,7 +165,7 @@ setup:
 
       > ⚠️ **Note:** Sendblue is an unofficial Apple iMessage relay — Apple
       > offers no public iMessage API, so continuity depends on the provider.
-      > This connector is provider-swappable: only the thin REST client is
+      > This plugin is provider-swappable: only the thin REST client is
       > Sendblue-specific.
     de: |
       ## iMessage verbinden (Sendblue)
@@ -199,7 +199,7 @@ setup:
       ### 4. Öffentlichen Pfad freigeben
       Sendblue und die Personen, die einen Antwort-Link antippen, haben keinen
       idaria-Login. Das Plugin bittet deshalb darum, `/api/imessage` ohne
-      Operator-Sitzung ausliefern zu dürfen. Der Installationsdialog fragt
+      Administrator-Sitzung ausliefern zu dürfen. Der Installationsdialog fragt
       diese Freigabe ab; wurde sie übersprungen, öffne die Plugin-Seite →
       **Freigaben** und gib `/api/imessage` frei. Bis dahin ist keine Route
       darunter erreichbar — auch der Webhook nicht — und die Zustellungen von
@@ -218,14 +218,14 @@ setup:
       z.B. `https://idaria.example.com`), enthält eine Antwort mit
       Auswahlfrage zusätzlich einen Link: Er öffnet eine Auswahlseite im
       Browser und die Auswahl fließt zurück
-      in dieselbe iMessage-Unterhaltung. Feld leer lassen = deaktiviert —
+      in denselben iMessage-Chat. Feld leer lassen = deaktiviert —
       Auswahlfragen degradieren dann wie bisher zu reinem Text. **Antwort-Link
       TTL** steuert, wie lange ein Link beantwortbar bleibt (Stunden,
       Standard 24).
 
       > ⚠️ Offene Antwort-Links liegen im Speicher dieser Plugin-Instanz. Ein
       > Neustart oder Deploy entwertet alle offenen Links vor Ablauf der TTL;
-      > mit mehr als einer Middleware-Replica brechen Links (ein Token einer
+      > mit mehr als einer Kernel-Replica brechen Links (ein Token einer
       > Replica ist den anderen unbekannt) und eingehende Nachrichten können
       > doppelt verarbeitet werden. Diesen Channel auf einer Replica betreiben.
 
@@ -349,10 +349,10 @@ setup:
 # network.outbound lists the two Sendblue API hosts (send-message lives on
 # api.sendblue.co, the typing indicator on api.sendblue.com).
 #
-# public_paths: the prefix this plugin asks to serve WITHOUT an operator
+# public_paths: the prefix this plugin asks to serve WITHOUT an administrator
 # session. Sendblue posts the receive-webhook with no cookie, and an answer
 # link is opened from an iMessage bubble in a plain browser. Declaring is not
-# granting — the host serves the prefix only after the operator consents
+# granting — the host serves the prefix only after the administrator consents
 # (install dialog, or plugin page → Grants). Every route under it
 # authenticates itself: the webhook with the shared secret, the answer-link
 # routes with their single-use capability token. The admin UI lives under
@@ -387,7 +387,7 @@ admin_ui_path: "/api/imessage-channel/admin/index.html"
 # Channel block (schema section 14). Sendblue delivers inbound messages via a
 # public webhook the plugin mounts through ctx.routes.register (auth: custom)
 # under /api/imessage — the prefix declared in permissions.public_paths. The
-# routes below are descriptive (operator summary); the actual mount happens at
+# routes below are descriptive (administrator summary); the actual mount happens at
 # activate(). verify_signature stays false — Sendblue
 # has no HMAC signing; the plugin verifies a shared secret carried in the URL
 # path (or any request header) instead, timing-safe.
@@ -420,7 +420,7 @@ channel:
   capabilities:
     - "text"
     # Inbound only: a Sendblue `media_url` becomes a typed IncomingAttachment
-    # (image/video/audio) and reaches the orchestrator's vision path. Outbound
+    # (image/video/audio) and reaches the agent runtime's vision path. Outbound
     # media is not implemented — attachments degrade to a link line.
     - "attachments"
     - "typing_indicator"

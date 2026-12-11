@@ -10,7 +10,7 @@ import type { OutgoingChoiceCard } from '@idaria/channel-sdk';
  * token below IS the authorization (128 bit random, delivered only to the
  * recipient's iMessage number). The store keeps the structured card
  * retrievable until the question is answered — via link tap OR via a plain
- * text reply in the conversation — or the TTL runs out.
+ * text reply in the chat — or the TTL runs out.
  *
  * Lifecycle: open → answered | expired. Entries stay visible after their
  * terminal transition (so a second tap renders "already answered" / "expired"
@@ -22,7 +22,7 @@ import type { OutgoingChoiceCard } from '@idaria/channel-sdk';
 export type AnswerState = 'open' | 'answered' | 'expired';
 
 /** How an entry left the `open` state. `superseded` = a newer choice card was
- *  issued for the same conversation before this one was answered. */
+ *  issued for the same chat before this one was answered. */
 export type AnsweredVia = 'link' | 'text' | 'superseded';
 
 export interface AnswerEntry {
@@ -75,7 +75,7 @@ export class AnswerStore {
 
   /**
    * Store a choice card and mint its token. Any still-open entry for the same
-   * conversation is superseded first — the conversation has moved on, and two
+   * chat is superseded first — the chat has moved on, and two
    * competing open questions would race each other's replies.
    */
   create(conversationId: string, choice: OutgoingChoiceCard): AnswerEntry {
@@ -158,7 +158,7 @@ export class AnswerStore {
   }
 
   /**
-   * Terminally resolve every open entry of a conversation. Called when a
+   * Terminally resolve every open entry of a chat. Called when a
    * plain-text inbound message arrives (the user answered in iMessage — the
    * pending card is moot) and before issuing a new card (`superseded`).
    */

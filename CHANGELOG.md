@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Texts use the words of the idaria glossary** (binding glossary of 2026-12-08, `docs/terminology.md` in byte5ai/idaria). README, manifest guide, comments, test titles and the texts people read now say administrator (was operator, Betreiber), chat (was conversation, Unterhaltung, Gespräch), kernel (was middleware), agent runtime or agent (was orchestrator), moderation and moderator (was facilitation, Facilitator), Privacy Shield (was privacy guard), model provider (was LLM provider), fact check (was verifier), Konsultation (was Rückfrage between agents), Tools (was Werkzeuge) and idaria Hub (was plugin hub). Visible changes: the answer page and the "no agent assigned" notice say "Chat" and "Administrator", the binding-key hint reads "binds every chat on this line", and two error texts say "agent runtime" and "chat". Code names (`conversationId`, `reportConversationMessage`, `/api/v1/operator/channels`, `compat.core`) are unchanged; they follow the kernel.
+
 ## 0.7.0 (ships with the idaria core release that publishes `@idaria/plugin-api` 1.139.0)
 
 - **The channel directory goes through the SDK contract** (idaria ADR 0446, byte5ai/idaria#2720). `channelDirectoryRegistry@1` is typed by `ChannelDirectoryRegistry` of `@idaria/channel-sdk` 0.4.0; the local shim `ChannelDirectoryRegistryShim` is gone. The kernel binds the entry to the calling plugin and takes a directory only for a channel type it holds; a refused registration is logged and skips the `/operator/channels` row instead of failing the activation itself. This is a defensive path: a type held by another plugin is also refused by the kernel's other channel calls (for example the routines sender on a host with a database), which still fail the activation. Any other error of the registry still fails it, as before. `close()` removes the entry only when it was registered.

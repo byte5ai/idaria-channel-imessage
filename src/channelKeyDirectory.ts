@@ -2,13 +2,13 @@ import type { ChannelDirectoryRegistry, ChannelKeyDirectory } from '@idaria/chan
 import { isPluginServiceRefusal } from '@idaria/plugin-api';
 
 /**
- * Channel-key directory contribution for the operator channels dashboard
+ * Channel-key directory contribution for the administrator's channels dashboard
  * (`GET /api/v1/operator/channels`). The kernel's ChannelDirectoryRegistry
  * aggregates one directory per channel type; this one lists the single
  * routable key an iMessage channel owns — the configured Sendblue line.
  *
  * Binding semantics: a binding on the line's E.164 acts as the channel-wide
- * default Agent (every conversation reaches the line), while a binding on a
+ * default Agent (every chat reaches the line), while a binding on a
  * specific sender E.164 wins over it (see `resolveAgentForTurn` in plugin.ts,
  * which tries the sender key first, then the line key).
  */
@@ -29,7 +29,7 @@ export function buildIMessageKeyDirectory(opts: IMessageDirectoryOptions): Chann
         {
           key: opts.fromNumber,
           label: `iMessage line ${opts.fromNumber}`,
-          hint: 'Sendblue relay · binds every conversation on this line',
+          hint: 'Sendblue relay · binds every chat on this line',
         },
       ]),
   };
