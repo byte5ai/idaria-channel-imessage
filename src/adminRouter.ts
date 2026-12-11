@@ -16,7 +16,7 @@ export interface AdminRouterDeps {
 /**
  * Express router for the iMessage admin UI. Mounted by `activate()` at
  * `/api/imessage-channel/admin` via `ctx.routes.register`, then surfaced as an
- * iframe by web-ui because the manifest declares `admin_ui_path`. Serves the
+ * iframe by idaria Admin because the manifest declares `admin_ui_path`. Serves the
  * single-file status page plus a tiny JSON API the page polls.
  *
  * Status-only (like Discord): a webhook channel has no long-lived connection

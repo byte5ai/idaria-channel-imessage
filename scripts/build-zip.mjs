@@ -15,7 +15,7 @@
  *   4) zip into out/<id>-<version>.zip
  *
  * This script does NOT typecheck. `npm run build` runs `typecheck && test`
- * first so a red compiler cannot produce an uploadable zip — hub versions are
+ * first so a red compiler cannot produce an uploadable zip — idaria Hub versions are
  * immutable, so a bad zip is a permanent artefact. Use `npm run build:only`
  * to skip the gate deliberately (e.g. while iterating on packaging).
  *

@@ -40,7 +40,7 @@ It needs a model provider assigned to the agent runtime first.
 
 ## Install
 
-1. Install from the [idaria Hub](https://hub.idaria.ai) in the idaria admin UI (Store, Upload), or drop the built ZIP in directly.
+1. Install from the [idaria Hub](https://hub.idaria.ai) in idaria Admin (Store, Upload), or drop the built ZIP in directly.
 2. Create a [Sendblue](https://sendblue.com) account, note your line number (E.164) and copy the **API Key ID** / **API Secret Key** from the dashboard.
 3. Generate a long random webhook secret yourself (e.g. `openssl rand -hex 32`).
 4. Fill in the setup fields (below) and start the plugin.

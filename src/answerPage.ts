@@ -13,7 +13,7 @@ import type { AnswerEntry } from './answerStore.js';
  * luminosity (gradient pairs), accent-as-illumination (two-stop glow),
  * directional borders (top edge catches light), radius scale 6/8/12.
  *
- * Token duplication is deliberate and unavoidable here: the admin UI keeps
+ * Token duplication is deliberate and unavoidable here: idaria Admin keeps
  * the tokens in `web-ui/app/_lib/theme.css`, but this page is a standalone
  * HTML string served by a plugin process that never loads that stylesheet.
  * The subset below is a copy of the light/dark pairs for the default palette

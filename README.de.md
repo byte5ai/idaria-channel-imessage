@@ -69,8 +69,8 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
 
 ## Installation
 
-1. Installiere über den [idaria Hub](https://hub.idaria.ai) in der
-   idaria-Admin-UI (Store, Upload), oder lade das gebaute ZIP direkt hoch.
+1. Installiere über den [idaria Hub](https://hub.idaria.ai) in
+   idaria Admin (Store, Upload), oder lade das gebaute ZIP direkt hoch.
 2. Lege ein [Sendblue](https://sendblue.com)-Konto an, notiere deine Line-Nummer
    (E.164) und kopiere **API Key ID** / **API Secret Key** aus dem Dashboard.
 3. Generiere selbst ein langes Zufallstoken als Webhook-Secret (z.B.

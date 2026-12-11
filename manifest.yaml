@@ -375,7 +375,7 @@ permissions:
     scratch: false
 
 # ---------------------------------------------------------------------------
-# Admin UI (generic plugin surface, not channel-specific). web-ui embeds this
+# Admin UI (generic plugin surface, not channel-specific). idaria Admin embeds this
 # path as an iframe on the plugin detail page (because the manifest
 # declares admin_ui_path). Shows channel status, the configured Sendblue
 # line, the receive-webhook URL to register in the Sendblue dashboard, and
