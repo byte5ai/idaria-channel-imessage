@@ -4,7 +4,7 @@
 
 ### Sprich mit deinen idaria-Agenten aus iMessage.
 
-Ein idaria-Channel-Plugin, das Apple iMessage über die
+Ein idaria-Kanal-Plugin, das Apple iMessage über die
 [Sendblue](https://sendblue.com)-REST-API mit deinem Agenten-Team verbindet.
 Eingehende Nachrichten kommen per Webhook an, Antworten gehen über Sendblues
 send-message-Endpoint zurück.
@@ -43,7 +43,7 @@ unterstützt und verworfen.
 
 ## So funktioniert es in idaria
 
-Ein Channel-Plugin (`kind: channel`). Der idaria-Kernel aktiviert es aus der
+Ein Kanal-Plugin (`kind: channel`). Der idaria-Kernel aktiviert es aus der
 `manifest.yaml` und ruft das exportierte `activate(ctx, core)` auf. Das Plugin
 mountet über `ctx.routes.register` mit `auth: 'custom'` einen öffentlichen
 Webhook unter
@@ -65,7 +65,7 @@ Duplikate werden gefiltert, die Nachricht wird zum `IncomingTurn`
 (`channelType: imessage`), der Agent antwortet, und die gerenderte
 Klartext-Antwort geht per `POST {api_base_url}/api/send-message` zurück.
 
-Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
+Jeder Agent, der hier antwortet, braucht zuerst ein zugewiesenes Modell.
 
 ## Installation
 
@@ -82,8 +82,8 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
    dort. Bis dahin ist keine Route unter `/api/imessage` erreichbar — die
    Zustellungen von Sendblue und jeder Antwort-Link schlagen fehl. Jede dieser
    Anfragen authentifiziert das Plugin selbst (Webhook-Secret, einmalig
-   gültiges Antwort-Link-Token); die Admin-UI unter `/api/imessage-channel`
-   gehört nicht zur Freigabe und bleibt hinter dem Login.
+   gültiges Antwort-Link-Token); die eigene Admin-Seite des Plugins unter
+   `/api/imessage-channel` gehört nicht zur Freigabe und bleibt hinter dem Login.
 6. Trage im Sendblue-Dashboard den Receive-Webhook ein:
    `https://<PUBLIC_BASE_URL>/api/imessage/webhook/<webhook_secret>` Bietet
    Sendblue zusätzlich ein Webhook-Secret-Feld an, trage dort dasselbe Token
@@ -91,7 +91,7 @@ Es braucht zuerst ein Modell, das der Agent-Runtime zugewiesen ist.
 
 **Host-Version:** Benötigt einen idaria-Host mit `@idaria/plugin-api` 2.x
 (`compat.core` im Manifest, `>=2.0.0 <3.0`): Der Kanal nutzt die Code-Namen des
-Kernels ab Core 2.0 (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Ältere
+Kernels ab Version 2.0 (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Ältere
 Hosts lehnen die Installation ab.
 
 **Sandbox-Hinweis:** Im Free-/Sandbox-Tarif von Sendblue teilst du dir eine Line
@@ -115,12 +115,12 @@ die API sie erreichen darf.
 ## Antwort-Links (interaktive Auswahlfragen)
 
 > **Inaktiv, bis idaria es deklariert.** Seit 0.4.0 muss jedes Element, das der
-> Channel um eine Antwort legt, in idarias Dekorations-Registry deklariert sein.
+> Kanal um eine Antwort legt, in idarias Dekorations-Registry deklariert sein.
 > Der Registry-Eintrag `decision_card` (die Auswahl-Affordance) listet `teams`
-> und `web` als Channels, nicht `imessage`; der Link wird daher vorerst **nicht
+> und `web` als Kanäle, nicht `imessage`; der Link wird daher vorerst **nicht
 > gesendet**, eine Auswahlkarte kommt als nummerierte Liste an, und eine Antwort
 > wie `2` beantwortet sie. Es fehlt genau dieser eine Eintrag in `decorations.ts`
-> des Kernels (seine Channel-Liste, mit der schriftlichen Begründung: ein
+> des Kernels (seine Kanal-Liste, mit der schriftlichen Begründung: ein
 > Link-Tipp gegenüber dem Tippen einer Ziffer). Routen und Code unten bleiben
 > bestehen; der Link kehrt von selbst zurück, sobald die Registry ihn für
 > `imessage` deklariert.
@@ -164,9 +164,9 @@ man vor dem Einsatz von Antwort-Links kennen sollte:
   Load-Balancer auf B leitet, läuft auf 404. Ebenso wiederholt Sendblue eine
   eingehende Zustellung bis zu 3x; ein Retry auf einer Replica, die das
   Original nie gesehen hat, gilt nicht als Duplikat und startet
-  die Agent-Runtime ein zweites Mal.
+  die Agentenlaufzeit ein zweites Mal.
 
-Bis der Store persistiert ist: diesen Channel auf einer einzelnen Replica
+Bis der Store persistiert ist: diesen Kanal auf einer einzelnen Replica
 betreiben.
 
 **Link-Preview.** Der Antwort-Link geht als zweite Bubble raus, die nur die
@@ -217,7 +217,7 @@ Stattdessen wählt der Nutzer den Agenten per Text, im 1:1-Chat:
 
 iMessage hat keine nativen Bot-Commands, das Plugin parst diese Eingaben daher
 **nicht**: Die Nachricht geht unverändert an idaria, der ChatAgent, den idarias
-Channel-Resolver liefert, führt den Befehl aus (er speichert die Auswahl des
+Kanal-Resolver liefert, führt den Befehl aus (er speichert die Auswahl des
 Nutzers oder listet die Agenten) und antwortet mit einer kurzen System-Notiz.
 Ein leeres `/agent` löscht die Auswahl; die Liste zeigt `/agents`. Das gilt auch
 für einen Absender, den noch kein Agent bedient (der Resolver weist den Turn ab,
@@ -225,10 +225,10 @@ sein ChatAgent beantwortet den Befehl trotzdem). Wählbar sind nur Agenten, die
 diesem Nutzer in iMessage zur Verfügung stehen.
 
 Der Absender wird über den SDK-Principal `user:custom:<Nummer>` identifiziert
-(z. B. `user:custom:+491701234567`), die eine Form, die jeder Channel nutzt;
+(z. B. `user:custom:+491701234567`), die eine Form, die jeder Kanal nutzt;
 zwei Personen, die dieselbe Line anschreiben, behalten so je ihren Agenten, auch
 nach einem Neustart (die Auswahl liegt in idaria, nicht in diesem Plugin). Die
-Art ist `custom`, der Platz, den das Channel-SDK für Channels außerhalb seiner
+Art ist `custom`, der Platz, den das Channel-SDK für Kanäle außerhalb seiner
 geschlossenen Liste bietet, weil der `userRef` des Turns sie nutzen muss und
 idaria daraus anderswo denselben Principal ableitet. Es hängt keine E-Mail-Adresse
 dran: Sendblue nennt eine Telefonnummer, nie eine verifizierte E-Mail.
@@ -258,7 +258,7 @@ Sekunden einmal, dass er dran ist („Ich kümmere mich darum, das dauert einen
 Moment.“), und antwortet, wenn er fertig ist. Die Bestätigung geht unter dem
 Agenten raus, der für den Turn aufgelöst wurde (der Resolver nennt ihn vor der
 Antwort), in den Worten des Agenten, mit der üblichen Namenszeile nur, wo INV-4
-eine verlangt. Auf einem Host ohne Channel-Resolver ist vorab kein Agent bekannt
+eine verlangt. Auf einem Host ohne Kanal-Resolver ist vorab kein Agent bekannt
 und es geht keine Bestätigung raus (der Tippindikator bleibt).
 
 Eine Antwort ohne Sprecher, zu der auch der Resolver keinen genannt hat, wird
@@ -272,11 +272,11 @@ Gruppenchats werden nicht unterstützt: Sie werden verworfen
 (`src/inbound.ts`), also ist in einer Gruppe kein Agent anwesend und es braucht
 keinen Roster-Provider. Agenten arbeiten nur in 1:1-Chats.
 
-## Agent-Bindings (Channels-Dashboard des Administrators)
+## Agent-Bindings (Kanäle-Übersicht in idaria Admin)
 
-Das Plugin trägt die konfigurierte Line ins Channels-Dashboard des Administrators ein
+Das Plugin trägt die konfigurierte Line in die Kanäle-Übersicht in idaria Admin ein
 (`GET /api/v1/admin/channels`) — die Line ist damit ein auswählbarer
-Binding-Key. Pro Turn fragt das Plugin idarias Channel-Resolver zuerst mit der
+Binding-Key. Pro Turn fragt das Plugin idarias Kanal-Resolver zuerst mit der
 Absender-Nummer, dann mit der Line und gibt den Principal des Absenders mit.
 Der Resolver antwortet `bound` oder `reject`; es gibt keinen Fallback-Agenten.
 Der erste Key, der bindet, entscheidet. Die eigene Auswahl eines Nutzers
@@ -288,14 +288,14 @@ an seiner Stelle: Dieses Reject beendet die Suche. Spricht gar nichts einen
 Agenten an, erfährt der Absender, dass kein Agent zugewiesen ist (vorher wird
 noch der Line-Key versucht). Bei einem Reject läuft kein Agent; es geht nur eine
 `system`-Nachricht raus, nie Worte eines Agenten. Auf einem Host ohne
-Multi-Agent-Registry beantwortet dessen einzige Agent-Runtime jeden Chat.
+Multi-Agent-Registry beantwortet dessen einzige Agentenlaufzeit jeden Chat.
 
 **Auswahlschlüssel.** idaria hängt eine Agentenauswahl an den engsten
 Chat-Schlüssel des Turns (der `channelKey` des Resolve-Aufrufs) plus den
 Principal des Absenders. In einem iMessage-Chat ist das die **Absender-Nummer**:
 sie ist der Chat und wird als Erstes übergeben, die `/agent`-Auswahl eines
 Nutzers und ein Binding auf eine Absender-Nummer liegen also dort. Die **Line**
-ist der zweite Key, weil das Channel-Verzeichnis sie als Binding-Key listet.
+ist der zweite Key, weil das Kanal-Verzeichnis sie als Binding-Key listet.
 Rangfolge:
 
 1. der Absender-Key: Auswahl, dann Binding, dann Default-Agent-Tabelle (von
@@ -304,11 +304,11 @@ Rangfolge:
 
 Folge: Ein Default-Agent-Eintrag, der für den Absender-Key einen Agenten nennt,
 verdeckt ein Binding, das nur auf der Line sitzt. Die Line nur binden, wenn die
-Default-Tabelle für diesen Channel `off` ist, oder die Absender-Nummern binden.
+Default-Tabelle für diesen Kanal `off` ist, oder die Absender-Nummern binden.
 Ein `/agent`, das getippt wird, während nur die Line bindet, wird unter dem
 Line-Key gespeichert.
 
-Das Plugin fällt nie auf den einzelnen `chatAgent@1`-Agent-Runtime zurück, solange
+Das Plugin fällt nie auf die einzelne `chatAgent@1`-Agentenlaufzeit zurück, solange
 ein Resolver veröffentlicht ist, auch nicht nach einer Ablehnung: Jeder Turn
 nutzt den ChatAgent des Resolve-Ergebnisses. Nur ein Host ohne Resolver (keine
 Multi-Agent-Registry) nutzt den Singleton. Es wird keine Sprache an den Resolver
@@ -318,7 +318,7 @@ daher in seinem Standard.
 ## Proaktive Nachrichten, Umfragen und Fragekarten
 
 Eine Moderation oder ein Conductor-Schritt kann in einen iMessage-Chat
-posten: Der Channel registriert TargetedSend- und ChatSend-Provider, die
+posten: Der Kanal registriert TargetedSend- und ChatSend-Provider, die
 Klartext liefern (Anhänge gehen als Linkzeilen raus, es gibt keine ausgehenden
 Medien; ein Principal wird als `user:custom:<Nummer>` angesprochen; Nummern
 außerhalb der `allowlist` werden als nicht erlaubt abgelehnt). Sie deklarieren
@@ -354,15 +354,15 @@ Ein Agent kann dir in einem iMessage-Chat eine Erinnerung, einen Trigger oder ei
 
 > ⚠️ **Sämtlicher Nachrichteninhalt läuft über die Infrastruktur von
 > Sendblue** — in beide Richtungen, inklusive Anhängen (eingehende Medien
-> holt die Agent-Runtime von Sendblue-gehosteten URLs). Sendblue ist ein
+> holt die Agentenlaufzeit von Sendblue-gehosteten URLs). Sendblue ist ein
 > Dritt-Relay und **keine von Apple sanktionierte API**; Apple kann Relays
 > jederzeit stören.
 
-Behandle den Channel als **Opt-in**: aktiviere ihn bewusst, informiere die
+Behandle den Kanal als **Opt-in**: aktiviere ihn bewusst, informiere die
 Personen, die die Line anschreiben, dass ein Relay-Provider die Inhalte
-verarbeitet, und halte den Kreis mit der `allowlist` explizit. idarias
-Outbound-Privacy-Shield-Maskierung greift bei iMessage genau wie bei jedem
-anderen externen Channel — sie läuft im Antwort-Pfad der Agent-Runtime, bevor
+verarbeitet, und halte den Kreis mit der `allowlist` explizit. die
+ausgehende Maskierung von idarias Privacy Shield greift bei iMessage genau wie bei jedem
+anderen externen Kanal — sie läuft im Antwort-Pfad der Agentenlaufzeit, bevor
 dieses Plugin rendert und sendet.
 
 Zum Webhook-Secret: Das Secret steht als letztes URL-Pfadsegment und kann in
@@ -389,7 +389,7 @@ Die Test-Suite (`tests/`) deckt den Markdown-Degradation-Renderer, die
 Webhook-Authentifizierung (timing-sicheres Secret, 401-Pfad), das
 Inbound-Filtern (Allowlist, Dedupe, Gruppen-Drop), Store/Routen der
 Antwort-Links sowie einen kompletten Mocked-Webhook-Integrationslauf ab
-(Sendblue gestubbt, Agent-Runtime geskriptet) — kein Live-Sendblue-Konto
+(Sendblue gestubbt, Agentenlaufzeit geskriptet) — kein Live-Sendblue-Konto
 nötig.
 
 ## Lizenz

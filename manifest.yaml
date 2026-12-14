@@ -21,7 +21,7 @@ identity:
   # language.
   description:
     en: "iMessage channel via the Sendblue REST API; routes iMessage chats to your agents. Users pick their agent with /agent <Name>; choices arrive as a numbered list answered by number."
-    de: "iMessage-Channel via Sendblue REST-API; routet iMessage-Chats an deine Agenten. Nutzer wählen ihren Agenten mit /agent <Name>; Auswahlfragen kommen als nummerierte Liste und werden per Nummer beantwortet."
+    de: "iMessage-Kanal via Sendblue REST-API; routet iMessage-Chats an deine Agenten. Nutzer wählen ihren Agenten mit /agent <Name>; Auswahlfragen kommen als nummerierte Liste und werden per Nummer beantwortet."
   authors:
     - name: "byte5 GmbH"
       email: "info@idaria.ai"
@@ -172,7 +172,7 @@ setup:
     de: |
       ## iMessage verbinden (Sendblue)
 
-      Dieser Channel nutzt **Sendblue** ([sendblue.com](https://sendblue.com)) —
+      Dieser Kanal nutzt **Sendblue** ([sendblue.com](https://sendblue.com)) —
       einen gehosteten iMessage-Relay mit REST-API. Du brauchst ein
       Sendblue-Konto mit einer eigenen Line (Telefonnummer).
 
@@ -229,7 +229,7 @@ setup:
       > Neustart oder Deploy entwertet alle offenen Links vor Ablauf der TTL;
       > mit mehr als einer Kernel-Replica brechen Links (ein Token einer
       > Replica ist den anderen unbekannt) und eingehende Nachrichten können
-      > doppelt verarbeitet werden. Diesen Channel auf einer Replica betreiben.
+      > doppelt verarbeitet werden. Diesen Kanal auf einer Replica betreiben.
 
       ### 6. Sandbox-Hinweis
       Im **Free-/Sandbox-Tarif** von Sendblue teilst du dir eine Line:
@@ -240,7 +240,7 @@ setup:
       ### 7. Datenschutz-Hinweis (vor dem Aktivieren lesen)
       **Sämtlicher Nachrichteninhalt läuft über die Infrastruktur von
       Sendblue** — in beide Richtungen, inklusive Medien. Sendblue ist ein
-      Dritt-Relay, keine von Apple sanktionierte API. Aktiviere den Channel
+      Dritt-Relay, keine von Apple sanktionierte API. Aktiviere den Kanal
       bewusst (Opt-in), informiere die Personen, die die Line anschreiben,
       dass ein Relay-Provider die Inhalte verarbeitet, und halte den Kreis
       mit der **Allowlist** explizit.

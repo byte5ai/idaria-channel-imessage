@@ -36,7 +36,7 @@ POST /api/imessage/webhook/:token
 
 via `ctx.routes.register` with `auth: 'custom'`. Sendblue has no idaria login, so the manifest declares `/api/imessage` under `permissions.public_paths`; idaria serves that prefix without an administrator session only once the administrator has granted it (see [Install](#install)). Every inbound Sendblue webhook is verified with a timing-safe shared-secret check (the `:token` path segment — or any request-header value — must equal the configured `webhook_secret`), answered with `200` immediately, and processed asynchronously: status callbacks / echoes / groups / duplicates are filtered, the message becomes an `IncomingTurn` (`channelType: imessage`), the agent answers, and the rendered plain-text reply is sent back through `POST {api_base_url}/api/send-message`.
 
-It needs a model provider assigned to the agent runtime first.
+Every agent that answers here needs a model assigned first.
 
 ## Install
 
@@ -44,12 +44,12 @@ It needs a model provider assigned to the agent runtime first.
 2. Create a [Sendblue](https://sendblue.com) account, note your line number (E.164) and copy the **API Key ID** / **API Secret Key** from the dashboard.
 3. Generate a long random webhook secret yourself (e.g. `openssl rand -hex 32`).
 4. Fill in the setup fields (below) and start the plugin.
-5. Grant the public path. The install dialog asks whether the plugin may serve `/api/imessage` without an administrator session; if you skipped it, open the plugin page → **Grants** and grant it there. Until you do, no route under `/api/imessage` is reachable — Sendblue's deliveries and every answer link fail. The plugin authenticates each of those requests itself (webhook secret, single-use answer-link token); the admin UI under `/api/imessage-channel` is not part of the grant and stays behind the login.
+5. Grant the public path. The install dialog asks whether the plugin may serve `/api/imessage` without an administrator session; if you skipped it, open the plugin page → **Grants** and grant it there. Until you do, no route under `/api/imessage` is reachable — Sendblue's deliveries and every answer link fail. The plugin authenticates each of those requests itself (webhook secret, single-use answer-link token); the plugin's own admin page under `/api/imessage-channel` is not part of the grant and stays behind the login.
 6. In the Sendblue dashboard, register the receive webhook:
    `https://<PUBLIC_BASE_URL>/api/imessage/webhook/<webhook_secret>`
    If Sendblue offers a separate webhook-secret field, put the same token there too.
 
-**Host version:** needs an idaria host whose `@idaria/plugin-api` is 2.x (`compat.core` in the manifest, `>=2.0.0 <3.0`): the channel uses the kernel's code names of core 2.0 (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Older hosts refuse the install.
+**Host version:** needs an idaria host whose `@idaria/plugin-api` is 2.x (`compat.core` in the manifest, `>=2.0.0 <3.0`): the channel uses the code names of kernel 2.0 (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Older hosts refuse the install.
 
 **Sandbox note:** on Sendblue's free/sandbox tier you share a line — recipients must have texted the line first / be verified before the API can message them.
 
@@ -217,9 +217,9 @@ Group chats are not supported: they are dropped (`src/inbound.ts`), so no
 agent is present in a group and no roster provider is needed. Agents work in
 1:1 chats only.
 
-## Agent binding (administrator's channels dashboard)
+## Agent binding (channels page in idaria Admin)
 
-The plugin contributes its configured line to the administrator's channels dashboard
+The plugin contributes its configured line to the channels page in idaria Admin
 (`GET /api/v1/admin/channels`), so the line is a pickable binding key.
 Per turn the plugin asks idaria's channel resolver with the sender's number
 first and the line second, and passes the sender's principal. The resolver
