@@ -360,7 +360,7 @@ Ein Agent kann dir in einem iMessage-Chat eine Erinnerung, einen Trigger oder ei
 
 Behandle den Kanal als **Opt-in**: aktiviere ihn bewusst, informiere die
 Personen, die die Line anschreiben, dass ein Relay-Provider die Inhalte
-verarbeitet, und halte den Kreis mit der `allowlist` explizit. die
+verarbeitet, und halte den Kreis mit der `allowlist` explizit. Die
 ausgehende Maskierung von idarias Privacy Shield greift bei iMessage genau wie bei jedem
 anderen externen Kanal — sie läuft im Antwort-Pfad der Agentenlaufzeit, bevor
 dieses Plugin rendert und sendet.
