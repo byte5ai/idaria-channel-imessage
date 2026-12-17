@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- **Every turn states its origin** (idaria CHN-10, CHN-21; spec 2042 INV-1). The channel handed the agent runtime only the text, the session and the sender's number, so the kernel ran every iMessage turn context-free: it never resolved the sender to a person (User-Cluster), dropped the run trace of every turn and of every routine run as `run-ingest-failed` (`User-Cluster user:<number> not found`), and gave the turn no chat context for memory. `chat()` now gets a `TurnOrigin`, on the bound path and on a reject alike: channel `imessage`, the scope of the existing session (`imessage:<number>`, no memory key of the session changes), chat type `direct`, the number as `channelChatId`, the sender as principal (`user:custom:<number>`, as the resolver gets it) and speaker, and Sendblue's `message_handle` as `messageId`, the same id the `created` chat message states (one reader, `messageHandleOf`).
+- Behaviour change on update: the kernel now resolves each sender number to its own person in idaria and gives the turn the chat context tier of that chat. What the agent remembered from earlier, context-free iMessage turns stays where it was written. Linking a number to an idaria account stays an administrator's decision.
+
 ## 0.8.0
 
 - **Breaking: needs idaria kernel 2.x.** The channel follows the kernel's renamed code names (byte5ai/idaria#2978, hard cut, no alias): it builds against `@idaria/plugin-api` 2.0.0 and `@idaria/channel-sdk` 0.5.0 (neither on npm yet when this was written), and `compat.core` is `>=2.0.0 <3.0`. An older kernel refuses this version; kernel 2.x refuses the versions before it. In the code: `chatId`, `chatType`, `chatKey`, `chatRef`, `chatDelivery`, `emitChatMessage` / `reportChatMessage`, `registerChatSendProvider` / `sendToChat`, `ChatMessageEvent`. The plugin's own names follow (`src/chatEvents.ts`, `AnswerEntry.chatId`, `resolveOpenForChat`); the channel directory is named by its new route `GET /api/v1/admin/channels`.

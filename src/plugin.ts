@@ -46,6 +46,7 @@ import { describeErrorForLog, platformErrorStatus, platformErrorText, type Platf
 import { SendblueClient, SendblueError } from './sendblueClient.js';
 import { createChatSendProvider, createTargetedSendProvider } from './sendProviders.js';
 import { createChannelState, patchState, type ChannelState } from './state.js';
+import { sessionScopeFor, turnOriginFor } from './turnOrigin.js';
 import { verifyWebhookAuth, type HeaderBag } from './verify.js';
 
 const CHANNEL_TYPE = 'imessage';
@@ -387,13 +388,14 @@ interface TurnRuntime {
   reportTimeoutMs?: number;
 }
 
-/** What the turn hands to the agent: the text, the session, the sender. */
+/** What the turn hands to the agent: the text, the session, the sender, where it came from. */
 function chatInput(turn: IncomingTurn): Parameters<ChatAgent['chat']>[0] {
   return {
     userMessage: turn.text,
-    sessionScope: `imessage:${turn.chatId}`,
+    sessionScope: sessionScopeFor(turn.chatId),
     userId: turn.userRef.id,
     ...(turn.attachments && turn.attachments.length > 0 ? { attachments: turn.attachments } : {}),
+    origin: turnOriginFor(turn),
   };
 }
 

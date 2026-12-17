@@ -1,6 +1,6 @@
 import type { ChatMessageEvent } from '@idaria/channel-sdk';
 
-import type { SendbluePayload } from './inbound.js';
+import { messageHandleOf, type SendbluePayload } from './inbound.js';
 
 /**
  * An inbound iMessage as a `created` chat message (spec 2042
@@ -20,7 +20,7 @@ export function createdEventFor(
   payload: SendbluePayload,
   input: { readonly channelId: string; readonly channelType: string; readonly line: string; readonly chatId: string; readonly text: string; readonly now: number },
 ): ChatMessageEvent {
-  const handle = typeof payload.message_handle === 'string' ? payload.message_handle.trim() : '';
+  const handle = messageHandleOf(payload);
   const sent = typeof payload.date_sent === 'string' ? Date.parse(payload.date_sent) : Number.NaN;
   const text = input.text.trim();
   return {
@@ -29,7 +29,7 @@ export function createdEventFor(
     chatId: input.chatId,
     chatType: 'direct',
     receivedByChannelKey: input.line,
-    messageId: handle.length > 0 ? handle : `imessage:${input.chatId}:${String(input.now)}`,
+    messageId: handle ?? `imessage:${input.chatId}:${String(input.now)}`,
     revision: 0,
     kind: 'created',
     author: { kind: 'custom', id: input.chatId },

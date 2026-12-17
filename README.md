@@ -36,6 +36,8 @@ POST /api/imessage/webhook/:token
 
 via `ctx.routes.register` with `auth: 'custom'`. Sendblue has no idaria login, so the manifest declares `/api/imessage` under `permissions.public_paths`; idaria serves that prefix without an administrator session only once the administrator has granted it (see [Install](#install)). Every inbound Sendblue webhook is verified with a timing-safe shared-secret check (the `:token` path segment — or any request-header value — must equal the configured `webhook_secret`), answered with `200` immediately, and processed asynchronously: status callbacks / echoes / groups / duplicates are filtered, the message becomes an `IncomingTurn` (`channelType: imessage`), the agent answers, and the rendered plain-text reply is sent back through `POST {api_base_url}/api/send-message`.
 
+Every turn tells the kernel where it came from (a `TurnOrigin`: channel `imessage`, the direct chat with the sender's number, the sender as principal and speaker, Sendblue's `message_handle` as the message id). With it the kernel resolves the sender to a person in idaria, files the run trace under that person and gives the turn its chat context for memory. A turn without an origin runs context-free.
+
 Every agent that answers here needs a model assigned first.
 
 ## Install

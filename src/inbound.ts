@@ -33,6 +33,21 @@ export interface SendbluePayload {
   service?: string;
 }
 
+/**
+ * The id Sendblue gives an inbound message (`message_handle`), trimmed, or
+ * `undefined` when the payload names none. The one place that reads it for
+ * the kernel: the `created` chat message and the turn origin state the same id
+ * for the same message, so the kernel can tell which stored message a turn
+ * answers.
+ */
+export function messageHandleOf(payload: unknown): string | undefined {
+  if (typeof payload !== 'object' || payload === null || !('message_handle' in payload)) return undefined;
+  const handle = payload.message_handle;
+  if (typeof handle !== 'string') return undefined;
+  const trimmed = handle.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 export type DropReason =
   | 'malformed'
   | 'not-inbound'

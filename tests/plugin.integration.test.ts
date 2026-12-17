@@ -12,6 +12,7 @@ import type {
   QuestionCard,
   SemanticAnswer,
   TargetedSendProvider,
+  TurnOrigin,
 } from '@idaria/channel-sdk';
 import { PluginServiceRefusedError, type PluginContext } from '@idaria/plugin-api';
 
@@ -37,6 +38,7 @@ interface ChatCall {
   sessionScope: string;
   userId: string;
   attachments?: unknown;
+  origin?: TurnOrigin;
 }
 
 interface SendblueSend {
@@ -326,6 +328,13 @@ describe('plugin.activate — inbound turns', () => {
       assert.equal(h.chatCalls[0]?.userMessage, 'Hallo idaria');
       assert.equal(h.chatCalls[0]?.sessionScope, `imessage:${SENDER}`);
       assert.equal(h.chatCalls[0]?.userId, SENDER);
+      // CHN-10: without an origin the kernel runs the turn context-free and
+      // never resolves the sender to a person (no run trace, no memory context).
+      assert.equal(h.chatCalls[0]?.origin?.channelType, 'imessage');
+      assert.deepEqual(h.chatCalls[0]?.origin?.scope, { kind: 'chat', chatId: `imessage:${SENDER}` });
+      assert.equal(h.chatCalls[0]?.origin?.chatType, 'direct');
+      assert.equal(h.chatCalls[0]?.origin?.channelChatId, SENDER);
+      assert.deepEqual(h.chatCalls[0]?.origin?.speaker, { kind: 'custom', id: SENDER });
       assert.equal(h.sends[0]?.body.number, SENDER);
       assert.equal(h.sends[0]?.body.from_number, LINE);
       assert.equal(h.sends[0]?.body.content, 'Antwort vom Agenten.');
@@ -1088,6 +1097,7 @@ describe('plugin.activate — agents as colleagues (spec 2042)', () => {
 
   it('on a reject, /agent still reaches the resolver ChatAgent and its system answer is what the sender gets', async () => {
     const seen: string[] = [];
+    const origins: (TurnOrigin | undefined)[] = [];
     const h = await startHarness(
       {},
       {
@@ -1096,8 +1106,9 @@ describe('plugin.activate — agents as colleagues (spec 2042)', () => {
             decision: 'reject',
             notice: { code: 'no_agent', text: 'Niemand zugewiesen.', locale: 'de' },
             chatAgent: {
-              chat: async (input: { userMessage: string }): Promise<SemanticAnswer> => {
+              chat: async (input: { userMessage: string; origin?: TurnOrigin }): Promise<SemanticAnswer> => {
                 seen.push(input.userMessage);
+                origins.push(input.origin);
                 return {
                   text: 'Du sprichst jetzt mit Mira.',
                   speaker: { kind: 'system' },
@@ -1113,6 +1124,8 @@ describe('plugin.activate — agents as colleagues (spec 2042)', () => {
       await postWebhook(h.base, SECRET, inbound({ content: '/agent Mira' }));
       await waitFor(() => h.sends.length === 1, 'selection notice');
       assert.deepEqual(seen, ['/agent Mira']);
+      assert.equal(origins[0]?.channelType, 'imessage', 'the resolver ChatAgent gets the origin too');
+      assert.equal(origins[0]?.channelChatId, SENDER);
       assert.deepEqual(bubbles(h), ['Du sprichst jetzt mit Mira.']);
       assert.equal(h.chatCalls.length, 0, 'the default agent never runs on a reject');
     } finally {

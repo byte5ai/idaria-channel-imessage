@@ -65,6 +65,13 @@ Duplikate werden gefiltert, die Nachricht wird zum `IncomingTurn`
 (`channelType: imessage`), der Agent antwortet, und die gerenderte
 Klartext-Antwort geht per `POST {api_base_url}/api/send-message` zurück.
 
+Jeder Turn sagt dem Kernel, woher er kommt (ein `TurnOrigin`: Kanal `imessage`,
+der Direkt-Chat mit der Nummer des Absenders, der Absender als Principal und
+Sprecher, Sendblues `message_handle` als Nachrichten-ID). Damit ordnet der
+Kernel den Absender einer Person in idaria zu, legt den Run-Trace unter ihr ab
+und gibt dem Turn seinen Chat-Kontext fürs Gedächtnis. Ein Turn ohne Origin
+läuft kontextfrei.
+
 Jeder Agent, der hier antwortet, braucht zuerst ein zugewiesenes Modell.
 
 ## Installation
