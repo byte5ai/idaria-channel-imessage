@@ -90,8 +90,8 @@ Jeder Agent, der hier antwortet, braucht zuerst ein zugewiesenes Modell.
    ein.
 
 **Host-Version:** Benötigt einen idaria-Host mit `@idaria/plugin-api` 2.x
-(`compat.core` im Manifest, `>=2.0.0 <3.0`): Der Kanal nutzt die Code-Namen des
-Kernels ab Version 2.0 (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Ältere
+(`compat.core` im Manifest, `>=2.4.0 <3.0`): Der Kanal nutzt die Code-Namen des
+Kernels 2.x (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Ältere
 Hosts lehnen die Installation ab.
 
 **Sandbox-Hinweis:** Im Free-/Sandbox-Tarif von Sendblue teilst du dir eine Line

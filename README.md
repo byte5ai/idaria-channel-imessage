@@ -49,7 +49,7 @@ Every agent that answers here needs a model assigned first.
    `https://<PUBLIC_BASE_URL>/api/imessage/webhook/<webhook_secret>`
    If Sendblue offers a separate webhook-secret field, put the same token there too.
 
-**Host version:** needs an idaria host whose `@idaria/plugin-api` is 2.x (`compat.core` in the manifest, `>=2.0.0 <3.0`): the channel uses the code names of kernel 2.0 (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Older hosts refuse the install.
+**Host version:** needs an idaria host whose `@idaria/plugin-api` is 2.x (`compat.core` in the manifest, `>=2.4.0 <3.0`): the channel uses the code names of kernel 2.x (`chatId`, `chatDelivery`, byte5ai/idaria#2978). Older hosts refuse the install.
 
 **Sandbox note:** on Sendblue's free/sandbox tier you share a line — recipients must have texted the line first / be verified before the API can message them.
 
