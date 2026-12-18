@@ -15,7 +15,7 @@
  *   4) zip into out/<id>-<version>.zip
  *
  * This script does NOT typecheck. `npm run build` runs `typecheck && test`
- * first so a red compiler cannot produce an uploadable zip — hub versions are
+ * first so a red compiler cannot produce an uploadable zip — idaria Hub versions are
  * immutable, so a bad zip is a permanent artefact. Use `npm run build:only`
  * to skip the gate deliberately (e.g. while iterating on packaging).
  *
@@ -104,7 +104,7 @@ const stageDir = join(pkgRoot, 'out', stageName);
 rmSync(stageDir, { recursive: true, force: true });
 mkdirSync(stageDir, { recursive: true });
 
-// README.de.md ships too: it is the primary-language doc for this connector,
+// README.de.md ships too: it is the primary-language doc for this plugin,
 // and `.md` is in the host's served-extension allowlist.
 const INCLUDE = [
   'manifest.yaml',

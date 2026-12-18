@@ -1,10 +1,10 @@
 {
   "name": "@idaria/channel-imessage",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "main": "dist/plugin.js",
-  "description": "iMessage channel for the idaria harness — Sendblue REST API (send-message + inbound webhook). Routes iMessage chats into the idaria orchestrator.",
+  "description": "iMessage channel for the idaria harness — Sendblue REST API (send-message + inbound webhook). Routes iMessage chats to your idaria agents.",
   "license": "MIT",
   "homepage": "https://github.com/byte5ai/idaria-channel-imessage",
   "repository": {
@@ -24,8 +24,8 @@
     "express": "^5.0.0"
   },
   "devDependencies": {
-    "@idaria/channel-sdk": "0.4.0",
-    "@idaria/plugin-api": "1.139.0",
+    "@idaria/channel-sdk": "0.6.2",
+    "@idaria/plugin-api": "2.4.0",
     "@types/express": "^5.0.6",
     "@types/node": "^22.0.0",
     "esbuild": "^0.24.0",

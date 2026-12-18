@@ -6,8 +6,8 @@ import express, { type Router } from 'express';
 
 import type {
   ChannelKeyDirectory,
-  ConversationMessageEvent,
-  ConversationSendProvider,
+  ChatMessageEvent,
+  ChatSendProvider,
   PaceClock,
   QuestionCard,
   SemanticAnswer,
@@ -20,7 +20,7 @@ import { activate, type ActivationDeps } from '../src/plugin.js';
 /**
  * Mocked-webhook integration tests (triage plan for #410): a real express
  * app hosts the router the plugin registers, Sendblue is a recorded fetch
- * stub, the orchestrator is a scripted ChatAgent. Covers the acceptance
+ * stub, the agent runtime is a scripted ChatAgent. Covers the acceptance
  * criteria end-to-end — webhook auth, turn scoping, allowlist, dedupe,
  * attachment forwarding, key directory, and the answer-link round trip.
  */
@@ -67,7 +67,7 @@ interface Harness {
   close(): Promise<void>;
 }
 
-/** Next scripted answer(s) the fake orchestrator returns (FIFO, repeats last). */
+/** Next scripted answer(s) the fake agent runtime returns (FIFO, repeats last). */
 let scriptedAnswers: SemanticAnswer[] = [{ text: 'Antwort vom Agenten.' }];
 
 /** When set, Sendblue answers every send-message with this HTTP status. */
@@ -177,7 +177,7 @@ async function startHarness(
 
   // The public router is the one registration that opts out of the host's
   // session gate. Pin the mount point rather than hand-typing it below: the
-  // operator's Sendblue webhook URL and the manifest's
+  // administrator's Sendblue webhook URL and the manifest's
   // `permissions.public_paths` declaration both name `/api/imessage`, so a
   // changed prefix fails activation on the host — and a test that mounts at a
   // literal path would stay green through it.
@@ -189,7 +189,7 @@ async function startHarness(
   app.use(express.json()); // the idaria host parses JSON before the plugin router
   app.use(publicRegistration.prefix, publicRegistration.router);
   // The admin router is mounted bare: the host's session gate is not under
-  // test here, the status the operator sees is.
+  // test here, the status the administrator sees is.
   const adminRegistration = registrations.find((r) => r !== publicRegistration);
   assert.ok(adminRegistration, 'plugin must register its admin router');
   app.use(adminRegistration.prefix, adminRegistration.router);
@@ -248,7 +248,7 @@ describe('plugin.activate — route registration', () => {
   it('mounts the public router through ctx.routes with auth custom, never core.registerRouter', async () => {
     const h = await startHarness();
     try {
-      // The host serves a route without an operator session only when it was
+      // The host serves a route without an administrator session only when it was
       // registered through ctx.routes under a declared public path. A router
       // handed to core.registerRouter stays behind the session gate and
       // answers 401 to every Sendblue delivery.
@@ -334,7 +334,7 @@ describe('plugin.activate — inbound turns', () => {
     }
   });
 
-  it('forwards an inbound image to the orchestrator (vision path)', async () => {
+  it('forwards an inbound image to the agent runtime (vision path)', async () => {
     const h = await startHarness();
     try {
       await postWebhook(h.base, SECRET, inbound({ media_url: 'https://cdn.x/pic.jpg' }));
@@ -479,7 +479,7 @@ describe('plugin.activate — answer-link round trip', () => {
       assert.equal(page.status, 200);
 
       // Pick via the capability URL → 202, then the detached follow-up turn
-      // answers back into the SAME iMessage conversation session.
+      // answers back into the SAME iMessage chat session.
       const reply = await fetch(`${h.base}/answers/${token}/reply`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -736,27 +736,27 @@ describe('plugin.activate — US7 Agent binding (channelResolver)', () => {
     }
   });
 
-  /** What the operator sees on the admin page. */
+  /** What the administrator sees on the admin page. */
   async function channelStatus(h: Harness): Promise<{ status: string; lastError: string | null }> {
     const res = await fetch(`${h.adminBase}/api/status`);
     const body = (await res.json()) as { status: string; lastError: string | null };
     return { status: body.status, lastError: body.lastError };
   }
 
-  it('refuses a conversation every key rejects — no agent runs, the sender is told, the status stays connected', async () => {
+  it('refuses a chat every key rejects — no agent runs, the sender is told, the status stays connected', async () => {
     const { probes, harness } = await runWithResolver(() => ({ decision: 'reject' }));
     try {
       await postWebhook(harness.base, SECRET, inbound());
       await waitFor(() => harness.sends.length === 1, 'refusal notice sent');
       // Both keys were asked before giving up.
       assert.deepEqual(probes.map((p) => p.channelKey), [SENDER, LINE]);
-      // byte5ai/idaria#1598: a rejected conversation is refused. It must not be
+      // byte5ai/idaria#1598: a rejected chat is refused. It must not be
       // handed to the default agent, whose own refusal used to come back as
       // "an error occurred, try again".
       assert.equal(harness.chatCalls.length, 0, 'the default agent must not run');
       const notice = String(harness.sends[0]?.body.content);
       assert.match(notice, /kein Agent zugewiesen/);
-      assert.doesNotMatch(notice, /versuche es erneut/, 'retrying cannot help an unbound conversation');
+      assert.doesNotMatch(notice, /versuche es erneut/, 'retrying cannot help an unbound chat');
       assert.equal(harness.sends[0]?.body.number, SENDER);
       // A missing binding is not a channel fault.
       assert.deepEqual(await channelStatus(harness), { status: 'connected', lastError: null });
@@ -765,7 +765,7 @@ describe('plugin.activate — US7 Agent binding (channelResolver)', () => {
     }
   });
 
-  it('a failed send shows the operator a fixed sentence, not the response body (ADR 0406)', async () => {
+  it('a failed send shows the administrator a fixed sentence, not the response body (ADR 0406)', async () => {
     const { harness } = await runWithResolver(() => ({ decision: 'reject' }));
     try {
       sendblueFailStatus = 401;
@@ -780,7 +780,7 @@ describe('plugin.activate — US7 Agent binding (channelResolver)', () => {
     }
   });
 
-  it('an agent that throws leaves no error text in the operator status (ADR 0406)', async () => {
+  it('an agent that throws leaves no error text in the administrator status (ADR 0406)', async () => {
     const { harness } = await runWithResolver(() => ({
       decision: 'bound',
       chatAgent: {
@@ -801,7 +801,7 @@ describe('plugin.activate — US7 Agent binding (channelResolver)', () => {
     }
   });
 
-  it('refuses the turn when the resolver throws — never another orchestrator', async () => {
+  it('refuses the turn when the resolver throws — never another agent', async () => {
     const { harness } = await runWithResolver(() => {
       throw new Error('resolver exploded');
     });
@@ -822,7 +822,7 @@ describe('plugin.activate — US7 Agent binding (channelResolver)', () => {
     }
   });
 
-  it('answers a later turn once the conversation is bound', async () => {
+  it('answers a later turn once the chat is bound', async () => {
     const bound: string[] = [];
     let isBound = false;
     const { harness } = await runWithResolver(() =>
@@ -1220,7 +1220,7 @@ describe('plugin.activate — agents as colleagues (spec 2042)', () => {
       assert.equal(bubbles(h)[1], 'Mira: Ich kümmere mich darum, das dauert einen Moment.');
       release({ text: 'Fertig.', speaker: MIRA } as unknown as SemanticAnswer);
       await waitFor(() => h.sends.length === 3, 'the answer');
-      // Two agents have now spoken in this conversation: the name line stays.
+      // Two agents have now spoken in this chat: the name line stays.
       assert.equal(bubbles(h)[2], 'Mira: Fertig.');
     } finally {
       await h.close();
@@ -1250,10 +1250,10 @@ describe('plugin.activate — agents as colleagues (spec 2042)', () => {
   });
 });
 
-describe('plugin.activate — send providers and conversation events (spec 2042 criterion 30)', () => {
+describe('plugin.activate — send providers and chat events (spec 2042 criterion 30)', () => {
   interface Registered {
     channelId: string;
-    provider: TargetedSendProvider | ConversationSendProvider;
+    provider: TargetedSendProvider | ChatSendProvider;
   }
 
   async function startWithCore(
@@ -1262,19 +1262,19 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
     deps: ActivationDeps = {},
   ) {
     const targeted: Registered[] = [];
-    const conversation: Registered[] = [];
-    const events: ConversationMessageEvent[] = [];
+    const chat: Registered[] = [];
+    const events: ChatMessageEvent[] = [];
     const h = await startHarness({ ...config }, {}, deps, {
       registerTargetedSendProvider: (channelId: string, provider: TargetedSendProvider) =>
         targeted.push({ channelId, provider }),
-      registerConversationSendProvider: (channelId: string, provider: ConversationSendProvider) =>
-        conversation.push({ channelId, provider }),
-      emitConversationMessage: (event: ConversationMessageEvent) => events.push(event),
+      registerChatSendProvider: (channelId: string, provider: ChatSendProvider) =>
+        chat.push({ channelId, provider }),
+      emitChatMessage: (event: ChatMessageEvent) => events.push(event),
       ...coreExtra,
     });
     const dm = targeted[0]?.provider as TargetedSendProvider;
-    const conv = conversation[0]?.provider as ConversationSendProvider;
-    return { h, dm, conv, targeted, conversation, events };
+    const conv = chat[0]?.provider as ChatSendProvider;
+    return { h, dm, conv, targeted, chat, events };
   }
 
   const bubbles = (h: Harness): string[] => h.sends.map((s) => String(s.body.content));
@@ -1287,14 +1287,14 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
   };
 
   it('registers both providers under the channel id and declares plain text only', async () => {
-    const { h, targeted, conversation } = await startWithCore();
+    const { h, targeted, chat } = await startWithCore();
     try {
       assert.equal(targeted.length, 1);
-      assert.equal(conversation.length, 1);
+      assert.equal(chat.length, 1);
       assert.equal(targeted[0]?.channelId, 'imessage-channel');
       // The kernel posts polls and cards as numbered text for a channel that
       // declares neither, and reads the typed reply itself.
-      for (const registered of [targeted[0], conversation[0]]) {
+      for (const registered of [targeted[0], chat[0]]) {
         assert.equal((registered?.provider as TargetedSendProvider).supports, undefined);
       }
     } finally {
@@ -1311,26 +1311,26 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
     }
   });
 
-  it('DMs a user by principal: plain text, one bubble, delivered with the conversation', async () => {
+  it('DMs a user by principal: plain text, one bubble, delivered with the chat', async () => {
     const { h, dm } = await startWithCore();
     try {
       const out = await dm.sendToUser({ principalId: PRINCIPAL }, { text: '**Erinnerung:** Bericht fällig.' });
       assert.equal(out.outcome, 'delivered');
       assert.deepEqual(bubbles(h), ['Erinnerung: Bericht fällig.']);
       assert.equal(h.sends[0]?.body.number, SENDER);
-      assert.equal(out.outcome === 'delivered' ? out.conversationId : undefined, SENDER);
+      assert.equal(out.outcome === 'delivered' ? out.chatId : undefined, SENDER);
       assert.equal(out.outcome === 'delivered' ? out.messageId : undefined, 'out-1');
     } finally {
       await h.close();
     }
   });
 
-  it('posts into a conversation addressed by the sender number, a numbered question included', async () => {
+  it('posts into a chat addressed by the sender number, a numbered question included', async () => {
     const { h, conv } = await startWithCore();
     try {
       // What the kernel hands over for a poll it posts as text: already plain.
       const text = 'Wann treffen wir uns?\n1) Di 10:00\n2) Mi 14:30';
-      const out = await conv.sendToConversation(SENDER, { text });
+      const out = await conv.sendToChat(SENDER, { text });
       assert.equal(out.outcome, 'delivered');
       assert.deepEqual(bubbles(h), [text], 'the numbered list survives the plain-text degrade');
     } finally {
@@ -1354,7 +1354,7 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
   it('returns unreachable, never throws: a principal that is not an iMessage number', async () => {
     const { h, dm } = await startWithCore();
     try {
-      for (const principalId of ['user:anna@example.com', 'user:teams-aad:abc', 'role:hr', 'user:custom:nope']) {
+      for (const principalId of ['user:anna@example.com', 'user:teams-aad:abc', 'group:hr', 'user:custom:nope']) {
         const out = await dm.sendToUser({ principalId }, { text: 'Hallo' });
         assert.equal(out.outcome, 'unreachable', principalId);
       }
@@ -1397,7 +1397,7 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
       const poll = { pollId: 'p', question: 'Q?', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] };
       for (const out of [
         await dm.sendToUser({ principalId: PRINCIPAL }, { text: 'x', poll }),
-        await conv.sendToConversation(SENDER, { text: '', card: CONSENT_CARD }),
+        await conv.sendToChat(SENDER, { text: '', card: CONSENT_CARD }),
       ]) {
         assert.equal(out.outcome, 'unreachable');
         assert.equal(out.outcome === 'unreachable' ? out.code : undefined, 'channel_error');
@@ -1431,8 +1431,8 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
         {
           channelId: 'imessage-channel',
           channelType: 'imessage',
-          conversationId: SENDER,
-          conversationType: 'direct',
+          chatId: SENDER,
+          chatType: 'direct',
           receivedByChannelKey: LINE,
           messageId: 'in-77',
           revision: 0,
@@ -1462,12 +1462,12 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
     }
   });
 
-  it('starts no turn where the kernel reads every message of the conversation itself (delivery all)', async () => {
+  it('starts no turn where the kernel reads every message of the chat itself (delivery all)', async () => {
     const asked: unknown[] = [];
     const { h, events } = await startWithCore(
       {},
       {
-        conversationDelivery: (...args: unknown[]) => {
+        chatDelivery: (...args: unknown[]) => {
           asked.push(args);
           return 'all';
         },
@@ -1485,7 +1485,7 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
   });
 
   it('delivery addressed keeps the ordinary turn', async () => {
-    const { h, events } = await startWithCore({}, { conversationDelivery: () => 'addressed' });
+    const { h, events } = await startWithCore({}, { chatDelivery: () => 'addressed' });
     try {
       await postWebhook(h.base, SECRET, inbound());
       await waitFor(() => h.chatCalls.length === 1, 'ordinary turn');
@@ -1499,7 +1499,7 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
     const { h } = await startWithCore(
       {},
       {
-        emitConversationMessage: () => {
+        emitChatMessage: () => {
           throw new Error('kernel down');
         },
       },
@@ -1513,19 +1513,19 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
     }
   });
 
-  describe('reportConversationMessage: a consumed typed answer starts no turn', () => {
-    const reporting = (impl: (event: ConversationMessageEvent) => Promise<{ answeredCard: boolean }>) => {
-      const reported: ConversationMessageEvent[] = [];
-      const emitted: ConversationMessageEvent[] = [];
+  describe('reportChatMessage: a consumed typed answer starts no turn', () => {
+    const reporting = (impl: (event: ChatMessageEvent) => Promise<{ answeredCard: boolean }>) => {
+      const reported: ChatMessageEvent[] = [];
+      const emitted: ChatMessageEvent[] = [];
       return {
         reported,
         emitted,
         extra: {
-          reportConversationMessage: (event: ConversationMessageEvent) => {
+          reportChatMessage: (event: ChatMessageEvent) => {
             reported.push(event);
             return impl(event);
           },
-          emitConversationMessage: (event: ConversationMessageEvent) => emitted.push(event),
+          emitChatMessage: (event: ChatMessageEvent) => emitted.push(event),
         },
       };
     };
@@ -1591,7 +1591,7 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
 
     it('delivery all still wins when the report says nothing was consumed', async () => {
       const r = reporting(async () => ({ answeredCard: false }));
-      const { h } = await startWithCore({}, { ...r.extra, conversationDelivery: () => 'all' });
+      const { h } = await startWithCore({}, { ...r.extra, chatDelivery: () => 'all' });
       try {
         await postWebhook(h.base, SECRET, inbound());
         await waitFor(() => r.reported.length === 1, 'reported');
@@ -1602,7 +1602,7 @@ describe('plugin.activate — send providers and conversation events (spec 2042 
       }
     });
 
-    it('a consumed answer also closes the numbered question the conversation was asked', async () => {
+    it('a consumed answer also closes the numbered question the chat was asked', async () => {
       let consume = false;
       const r = reporting(async () => ({ answeredCard: consume }));
       scriptedAnswers = [
@@ -1689,7 +1689,7 @@ describe('plugin.activate — criterion 5: every emitter path names its speaker'
   const bubbles = (h: Harness): string[] => h.sends.map((s) => String(s.body.content));
 
   /**
-   * Two agents have spoken in the conversation, so a name line is due on every
+   * Two agents have spoken in the chat, so a name line is due on every
    * agent-voiced message: an agent path shows "Ben: …", a `system` path never
    * does. The line is how the speaker of a plain bubble becomes visible.
    */
@@ -1822,7 +1822,7 @@ describe('plugin.activate — routines and triggers (idaria#1086)', () => {
     return { record, service };
   }
 
-  it('opens the routines scope around the agent turn with the sender and the conversation', async () => {
+  it('opens the routines scope around the agent turn with the sender and the chat', async () => {
     const { record, service } = fakeRoutines();
     const h = await startHarness({}, { routinesIntegration: service });
     record.chatCallsBefore = () => h.chatCalls.length;
@@ -1834,7 +1834,7 @@ describe('plugin.activate — routines and triggers (idaria#1086)', () => {
           userId: SENDER,
           channel: 'imessage',
           conductorBinding: false,
-          conversationRef: { kind: 'channel', channelId: 'imessage-channel', conversationId: SENDER },
+          chatRef: { kind: 'channel', channelId: 'imessage-channel', chatId: SENDER },
         },
       ]);
       assert.equal(record.chatCallsInside, 1, 'the agent ran inside the scope');
@@ -1850,11 +1850,11 @@ describe('plugin.activate — routines and triggers (idaria#1086)', () => {
     try {
       assert.deepEqual(record.published.map((p) => p.channel), ['imessage']);
       const send = record.published[0]!.send;
-      await send({ kind: 'channel', channelId: 'imessage-channel', conversationId: SENDER }, {
+      await send({ kind: 'channel', channelId: 'imessage-channel', chatId: SENDER }, {
         text: 'Dein Bericht ist fertig.',
         speaker: HARNESS_SPEAKER,
       });
-      await send({ kind: 'channel', conversationId: SENDER }, { text: 'NO_REPLY', speaker: HARNESS_SPEAKER });
+      await send({ kind: 'channel', chatId: SENDER }, { text: 'NO_REPLY', speaker: HARNESS_SPEAKER });
       assert.equal(h.sends.length, 1);
       assert.equal(h.sends[0]?.body.number, SENDER);
       assert.match(String(h.sends[0]?.body.content), /Dein Bericht ist fertig\./);
@@ -1869,7 +1869,7 @@ describe('plugin.activate — routines and triggers (idaria#1086)', () => {
     const h = await startHarness({ allowlist: '+491709999999' }, { routinesIntegration: service });
     try {
       await assert.rejects(
-        record.published[0]!.send({ kind: 'channel', conversationId: SENDER }, { text: 'x', speaker: HARNESS_SPEAKER }),
+        record.published[0]!.send({ kind: 'channel', chatId: SENDER }, { text: 'x', speaker: HARNESS_SPEAKER }),
         /allowlist/,
       );
       assert.equal(h.sends.length, 0);

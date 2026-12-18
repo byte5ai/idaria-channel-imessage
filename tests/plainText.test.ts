@@ -19,7 +19,7 @@ const BEN = { kind: 'agent', agentId: 'ag-ben', slug: 'ben', displayName: 'Ben' 
 const SATURATED = {
   text: 'Die Rechnung ist bezahlt.\n\nKI-Hinweis: Diese Antwort stammt von einer KI.',
   speaker: MIRA,
-  verifier: { state: 'verified' },
+  factCheck: { state: 'verified' },
   followUps: [{ prompt: 'Zeig die nächste Rechnung' }],
   disclaimer: 'Ohne Gewähr.',
   answerVerbosity: { effective: 'standard', source: 'configured' },
@@ -59,15 +59,15 @@ describe('plain text answer (criteria 29, 30)', () => {
 
   it('uses the name line only where the speaker would be unclear (INV-4)', () => {
     const history = new InMemorySpeakerHistoryStore();
-    const say = (speaker: typeof MIRA | typeof BEN, conversationKey: string) =>
+    const say = (speaker: typeof MIRA | typeof BEN, chatKey: string) =>
       renderAnswerParts({ text: 'Hallo.', speaker } as unknown as SemanticAnswer, {
         speakerHistory: history,
-        conversationKey,
+        chatKey,
       }).bubbles[0];
     assert.equal(say(MIRA, 'u'), 'Hallo.');
     assert.equal(say(MIRA, 'u'), 'Hallo.');
     assert.equal(say(BEN, 'u'), 'Ben: Hallo.', 'the speaker changed');
-    assert.equal(say(BEN, 'v'), 'Hallo.', 'another conversation has its own history');
+    assert.equal(say(BEN, 'v'), 'Hallo.', 'another chat has its own history');
   });
 });
 

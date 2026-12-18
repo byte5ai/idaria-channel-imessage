@@ -31,7 +31,7 @@ import {
 import { AnswerStore } from './answerStore.js';
 import { createAnswersRouter } from './answersRouter.js';
 import { buildIMessageKeyDirectory, registerChannelDirectory } from './channelKeyDirectory.js';
-import { createdEventFor } from './conversationEvents.js';
+import { createdEventFor } from './chatEvents.js';
 import { PendingChoices } from './choiceReply.js';
 import { agentAnswer, emitAnswer, stampSpeaker, systemAnswer } from './emit.js';
 import {
@@ -44,7 +44,7 @@ import { createLruSet, evaluateInbound, normalizePhone, type SendbluePayload } f
 import { isAnswerLinkAdmitted, type DecorationGate } from './renderer.js';
 import { describeErrorForLog, platformErrorStatus, platformErrorText, type PlatformErrorCode } from './platformErrorText.js';
 import { SendblueClient, SendblueError } from './sendblueClient.js';
-import { createConversationSendProvider, createTargetedSendProvider } from './sendProviders.js';
+import { createChatSendProvider, createTargetedSendProvider } from './sendProviders.js';
 import { createChannelState, patchState, type ChannelState } from './state.js';
 import { verifyWebhookAuth, type HeaderBag } from './verify.js';
 
@@ -56,10 +56,10 @@ const DEDUPE_CAP = 512;
 /** Sent when a turn failed on our side — retrying is the right advice. */
 const TURN_FAILED_MESSAGE =
   '⚠️ Entschuldigung, dabei ist ein Fehler aufgetreten. Bitte versuche es erneut.';
-/** Sent when no Agent is assigned to the conversation — retrying cannot help,
+/** Sent when no Agent is assigned to the chat — retrying cannot help,
  *  so the text says who can. */
 const NO_AGENT_MESSAGE =
-  'Dieser Unterhaltung ist kein Agent zugewiesen. Bitte wende dich an den Betreiber dieses Dienstes.';
+  'Diesem Chat ist kein Agent zugewiesen. Bitte wende dich an den Administrator dieses Dienstes.';
 
 /**
  * Channel-plugin entry. The kernel's dynamic channel resolver imports this
@@ -69,13 +69,13 @@ const NO_AGENT_MESSAGE =
  * closes on deactivate/uninstall.
  *
  * Why `ctx.routes.register` and not `core.registerRouter`: every `/api/*`
- * request passes the host's operator-session gate first, and neither Sendblue
+ * request passes the host's administrator-session gate first, and neither Sendblue
  * nor a recipient tapping an answer link has a session. The host serves a
  * plugin route without one only when the manifest declares the prefix under
- * `permissions.public_paths` AND the operator has granted it — and it only
+ * `permissions.public_paths` AND the administrator has granted it — and it only
  * counts prefixes registered through `ctx.routes`. A router mounted with
  * `core.registerRouter` stays behind the gate and answers 401 to every
- * delivery. Until the operator grants `/api/imessage`, that is also what
+ * delivery. Until the administrator grants `/api/imessage`, that is also what
  * these routes answer.
  */
 export async function activate(
@@ -129,7 +129,7 @@ export async function activate(
   const routines = ctx.services.get<RoutinesIntegration>('routinesIntegration');
 
   // Everything one turn needs besides the turn itself. The speaker history
-  // and the open question are per conversation, in memory (a restart forgets
+  // and the open question are per chat, in memory (a restart forgets
   // them: an extra name line costs nothing, a forgotten number falls through
   // to the agent as typed).
   const runtime: TurnRuntime = {
@@ -146,11 +146,11 @@ export async function activate(
     ...(deps.reportTimeoutMs !== undefined ? { reportTimeoutMs: deps.reportTimeoutMs } : {}),
   };
 
-  // The path template shown to the operator (admin UI + logs). The secret is
+  // The path template shown to the administrator (admin UI + logs). The secret is
   // NEVER substituted in — the page only ever sees the placeholder.
   const webhookPathTemplate = `${ROUTE_PREFIX}/webhook/<webhook_secret>`;
 
-  // Status admin UI. web-ui renders this as an iframe (manifest
+  // Status admin UI. idaria Admin renders this as an iframe (manifest
   // `admin_ui_path`); the UI fetches its JSON API with RELATIVE paths so it
   // resolves through the `/bot-api` rewrite.
   const here = path.dirname(fileURLToPath(import.meta.url));
@@ -183,7 +183,7 @@ export async function activate(
     patchState(state, { webhookVerified: true, lastInboundAt: Date.now() });
 
     // Answer 200 IMMEDIATELY — Sendblue times webhooks out after 45s and
-    // retries on 5xx/timeout; an orchestrator turn can easily exceed that
+    // retries on 5xx/timeout; an agent turn can easily exceed that
     // and a retry would duplicate the turn. Processing continues detached.
     res.status(200).json({ ok: true });
 
@@ -209,10 +209,10 @@ export async function activate(
       onReply: async (entry, option) => {
         const replyTurn: IncomingTurn = {
           channelId,
-          conversationId: entry.conversationId,
+          chatId: entry.chatId,
           channelType: CHANNEL_TYPE,
-          channelKey: entry.conversationId,
-          userRef: { kind: 'custom', id: entry.conversationId },
+          channelKey: entry.chatId,
+          userRef: { kind: 'custom', id: entry.chatId },
           text: option.value,
           metadata: { via: 'answer-link' },
           rawEvent: { source: 'answer-link', token: entry.token },
@@ -228,9 +228,9 @@ export async function activate(
   // manifest's `permissions.public_paths` declaration or this call throws.
   const disposePublicRoutes = ctx.routes.register(ROUTE_PREFIX, router, { auth: 'custom' });
 
-  // Contribute the configured line to the operator channels dashboard
-  // (`GET /api/v1/operator/channels`) so it is a pickable binding key instead
-  // of a string the operator has to memorise. Optional service — a host that
+  // Contribute the configured line to the administrator's channels dashboard
+  // (`GET /api/v1/admin/channels`) so it is a pickable binding key instead
+  // of a string the administrator has to memorise. Optional service — a host that
   // does not publish it has no listing, and the channel works without it.
   // idaria ADR 0446 — the registry binds the entry to this plugin and takes a
   // directory only for a channel type it holds (`imessage`). Should the
@@ -247,17 +247,17 @@ export async function activate(
     } else {
       core.log(
         'warn',
-        "channel-key directory refused: this plugin does not hold the channel type 'imessage' — skipping /operator/channels contribution",
+        "channel-key directory refused: this plugin does not hold the channel type 'imessage' — skipping /admin/channels contribution",
       );
     }
   } else {
     core.log(
       'info',
-      'channelDirectoryRegistry not published — skipping /operator/channels contribution',
+      'channelDirectoryRegistry not published — skipping /admin/channels contribution',
     );
   }
 
-  // Proactive sends (Facilitator nudges, Conductor reports) as plain text.
+  // Proactive sends (moderator nudges, Conductor reports) as plain text.
   // Feature-detected: a host that predates the seams simply has no way to ask
   // this channel to post. The kernel drops the registrations when the channel
   // deactivates. Polls and question cards need nothing here: the kernel posts
@@ -266,8 +266,8 @@ export async function activate(
   if (typeof core.registerTargetedSendProvider === 'function') {
     core.registerTargetedSendProvider(channelId, createTargetedSendProvider(sendDeps));
   }
-  if (typeof core.registerConversationSendProvider === 'function') {
-    core.registerConversationSendProvider(channelId, createConversationSendProvider(sendDeps));
+  if (typeof core.registerChatSendProvider === 'function') {
+    core.registerChatSendProvider(channelId, createChatSendProvider(sendDeps));
   }
 
   // Trigger and routine deliveries go to the number they were set by, through
@@ -312,21 +312,21 @@ export async function activate(
       }
       return;
     }
-    // A plain-text reply resolves any pending answer link of the conversation
+    // A plain-text reply resolves any pending answer link of the chat
     // — the user answered in iMessage, so a later link tap must 409.
-    answerStore.resolveOpenForConversation(result.turn.conversationId, 'text');
+    answerStore.resolveOpenForChat(result.turn.chatId, 'text');
     // The kernel reads a typed reply to a card or poll it posted as text from
     // this event and tells us when it took the message as the answer (no turn,
     // or the agent would answer "2" as well). Where it reads EVERY message of
-    // the conversation itself (`all` mode) the event is the only path: no turn.
+    // the chat itself (`all` mode) the event is the only path: no turn.
     if (await reportInbound(runtime, body, result.turn)) {
-      // A consumed answer closes the numbered question the conversation was
+      // A consumed answer closes the numbered question the chat was
       // asked: the digit was not meant for it.
-      runtime.pending.resolve(result.turn.conversationId, result.turn.text);
+      runtime.pending.resolve(result.turn.chatId, result.turn.text);
       return;
     }
-    // A bare number answers the numbered question the conversation was asked.
-    const text = runtime.pending.resolve(result.turn.conversationId, result.turn.text);
+    // A bare number answers the numbered question the chat was asked.
+    const text = runtime.pending.resolve(result.turn.chatId, result.turn.text);
     await handleTurn(runtime, text === result.turn.text ? result.turn : { ...result.turn, text });
   }
 
@@ -334,7 +334,7 @@ export async function activate(
     async close() {
       // Both route registrations are disposed explicitly, then the dedupe
       // structure is released. The directory contribution is dropped so
-      // /operator/channels stops listing this line once the plugin is
+      // /admin/channels stops listing this line once the plugin is
       // deactivated.
       if (typeof disposeProactiveSend === 'function') disposeProactiveSend();
       disposePublicRoutes();
@@ -391,7 +391,7 @@ interface TurnRuntime {
 function chatInput(turn: IncomingTurn): Parameters<ChatAgent['chat']>[0] {
   return {
     userMessage: turn.text,
-    sessionScope: `imessage:${turn.conversationId}`,
+    sessionScope: `imessage:${turn.chatId}`,
     userId: turn.userRef.id,
     ...(turn.attachments && turn.attachments.length > 0 ? { attachments: turn.attachments } : {}),
   };
@@ -401,30 +401,30 @@ function chatInput(turn: IncomingTurn): Parameters<ChatAgent['chat']>[0] {
 const REPORT_TIMEOUT_MS = 1_500;
 
 /**
- * Report an accepted inbound message to the kernel as a `created` conversation
+ * Report an accepted inbound message to the kernel as a `created` chat
  * message. `true` when the channel starts NO turn for it:
  *  - the kernel took it as the typed answer to an open question (a card or poll
- *    it posted as text): `reportConversationMessage` says so, and the agent
+ *    it posted as text): `reportChatMessage` says so, and the agent
  *    must not also answer "2". The report waits for the kernel's decision, but
  *    never longer than {@link REPORT_TIMEOUT_MS}: a slow or failing kernel means
  *    `answeredCard` unknown, i.e. false, and the turn runs as before;
- *  - the kernel reads every message of this conversation itself
- *    (`conversationDelivery` is `all`): the event is then the only path.
- * Without `reportConversationMessage` the message is emitted fire-and-forget
- * (`emitConversationMessage`); without either nothing is reported. A failing
+ *  - the kernel reads every message of this chat itself
+ *    (`chatDelivery` is `all`): the event is then the only path.
+ * Without `reportChatMessage` the message is emitted fire-and-forget
+ * (`emitChatMessage`); without either nothing is reported. A failing
  * report is logged and never fails or delays the turn beyond the timeout.
  */
 async function reportInbound(rt: TurnRuntime, body: unknown, turn: IncomingTurn): Promise<boolean> {
   const { core } = rt;
-  const report = core.reportConversationMessage;
-  const emit = core.emitConversationMessage;
+  const report = core.reportChatMessage;
+  const emit = core.emitChatMessage;
   if (typeof report !== 'function' && typeof emit !== 'function') return false;
   const line = rt.state.me?.fromNumber ?? '';
   const event = createdEventFor(body as SendbluePayload, {
     channelId: turn.channelId,
     channelType: CHANNEL_TYPE,
     line,
-    conversationId: turn.conversationId,
+    chatId: turn.chatId,
     text: turn.text,
     now: Date.now(),
   });
@@ -435,15 +435,15 @@ async function reportInbound(rt: TurnRuntime, body: unknown, turn: IncomingTurn)
       emit?.call(core, event);
     }
   } catch (err) {
-    core.log('warn', 'iMessage conversation message report failed (ignored)', {
+    core.log('warn', 'iMessage chat message report failed (ignored)', {
       error: err instanceof Error ? err.message : String(err),
     });
   }
   // Independent of the report: where the kernel reads everything, no turn.
   try {
-    return core.conversationDelivery?.(CHANNEL_TYPE, turn.conversationId, line) === 'all';
+    return core.chatDelivery?.(CHANNEL_TYPE, turn.chatId, line) === 'all';
   } catch (err) {
-    core.log('warn', 'iMessage conversation delivery lookup failed (ignored)', {
+    core.log('warn', 'iMessage chat delivery lookup failed (ignored)', {
       error: err instanceof Error ? err.message : String(err),
     });
     return false;
@@ -463,7 +463,7 @@ async function answeredCardWithin(pending: Promise<{ answeredCard: boolean }>, t
   }
 }
 
-/** Drive one orchestrator turn and ship the rendered answer back via Sendblue. */
+/** Drive one agent turn and ship the rendered answer back via Sendblue. */
 async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
   const { ctx, core, client, state } = rt;
   // US7 — most-specific key first: a binding on the sender's number, then a
@@ -476,13 +476,13 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
   // notices come in its default (German) rather than in a guessed one.
   const route = resolveAgentForTurn(
     (key, context) => resolveChannelRoute(ctx, CHANNEL_TYPE, key, context),
-    [turn.conversationId, state.me?.fromNumber],
+    [turn.chatId, state.me?.fromNumber],
     () => resolveSingletonAgent(ctx),
     principal ? { principal } : {},
   );
   if (route.kind === 'resolver-failed') {
     core.log('error', 'iMessage turn refused: the channel resolver failed', {
-      conversationId: turn.conversationId,
+      chatId: turn.chatId,
       error: route.error,
     });
     await sendNotice(rt, turn, turnFailedNotice());
@@ -494,8 +494,8 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
   }
   const { agent, speaker } = route;
 
-  const conversation = {
-    conversationKey: turn.conversationId,
+  const chatRender = {
+    chatKey: turn.chatId,
     speakerHistory: rt.speakerHistory,
   };
   try {
@@ -510,13 +510,13 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
     const userId = turn.userRef.id;
     const chat = () => agent.chat(chatInput(turn));
     const routineTurn = rt.routineTurn;
-    const runTurn = routineTurn && userId ? () => routineTurn({ userId, conversationId: turn.conversationId })(chat) : chat;
+    const runTurn = routineTurn && userId ? () => routineTurn({ userId, chatId: turn.chatId })(chat) : chat;
     const { result: answer } = await runPacedTurn(
       runTurn,
       DEFAULT_PACE_PROFILE,
       {
         sendTyping: async () => {
-          const ok = await client.sendTypingIndicator(turn.conversationId);
+          const ok = await client.sendTypingIndicator(turn.chatId);
           if (!ok) core.log('debug', 'iMessage typing indicator failed (ignored)');
         },
         // The acknowledgement is the agent's own words, so it goes out under
@@ -528,7 +528,7 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
             core.log('debug', 'iMessage pace acknowledgement skipped: no speaker resolved before the turn');
             return;
           }
-          await emitAnswer(client, turn.conversationId, agentAnswer(text, speaker), conversation);
+          await emitAnswer(client, turn.chatId, agentAnswer(text, speaker), chatRender);
         },
         onHookError: (hook, error) =>
           core.log('debug', `iMessage pace hook failed (ignored): ${hook}`, {
@@ -538,7 +538,7 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
       { ...(rt.paceClock ? { clock: rt.paceClock } : {}) },
     );
     if (isNoReply(answer)) {
-      logNoReplyDrop(turn.channelId, { conversationId: turn.conversationId });
+      logNoReplyDrop(turn.channelId, { chatId: turn.chatId });
       return;
     }
     // Fail-closed: an answer names its speaker itself or through the
@@ -549,7 +549,7 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
     const stamped = stampSpeaker(answer, speaker);
     if (!stamped) {
       core.log('error', 'iMessage answer withheld: it carries no speaker and the resolver named none', {
-        conversationId: turn.conversationId,
+        chatId: turn.chatId,
       });
       await sendNotice(rt, turn, turnFailedNotice());
       return;
@@ -557,19 +557,19 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
     // Deep-link Phase 1: a choice card gets a capability URL so the user can
     // pick in the app / browser instead of typing, but only where the
     // decoration registry declares that affordance for this channel. Creating
-    // the entry supersedes any older open link of this conversation.
+    // the entry supersedes any older open link of this chat.
     let choiceLinkUrl: string | undefined;
     if (rt.links && stamped.interactive?.kind === 'choice' && isAnswerLinkAdmitted(rt.admit)) {
-      const entry = rt.links.store.create(turn.conversationId, stamped.interactive);
+      const entry = rt.links.store.create(turn.chatId, stamped.interactive);
       choiceLinkUrl = `${rt.links.publicBaseUrl}${ROUTE_PREFIX}/a/${entry.token}`;
     }
-    await emitAnswer(client, turn.conversationId, stamped, {
-      ...conversation,
+    await emitAnswer(client, turn.chatId, stamped, {
+      ...chatRender,
       ...(choiceLinkUrl ? { choiceLinkUrl } : {}),
       ...(rt.admit ? { admit: rt.admit } : {}),
     });
     // The numbered question is now open: a bare number answers it.
-    rt.pending.record(turn.conversationId, stamped.interactive);
+    rt.pending.record(turn.chatId, stamped.interactive);
     // A successful send clears a previously surfaced send error and takes the
     // channel back out of the error state.
     if (state.lastError) patchState(state, { lastError: null, status: 'connected' });
@@ -577,16 +577,16 @@ async function handleTurn(rt: TurnRuntime, turn: IncomingTurn): Promise<void> {
     core.log('error', 'failed to handle iMessage turn', {
       code: failureCode(err),
       error: describeErrorForLog(err),
-      conversationId: turn.conversationId,
+      chatId: turn.chatId,
     });
-    // Surface the failure to the operator — Sendblue has no auth handshake,
+    // Surface the failure to the administrator — Sendblue has no auth handshake,
     // so a bad API key pair only ever manifests here at send time. The status
     // moves with it: the admin UI renders a red dot for 'error', and leaving
     // the status 'connected' showed a green "Aktiv" pill directly above the
     // red error banner. The next successful send clears both.
-    patchState(state, { lastError: operatorText(err), status: 'error' });
+    patchState(state, { lastError: adminText(err), status: 'error' });
     try {
-      await emitAnswer(client, turn.conversationId, turnFailedNotice(), conversation);
+      await emitAnswer(client, turn.chatId, turnFailedNotice(), chatRender);
     } catch {
       /* original error already logged — don't mask it with a send failure */
     }
@@ -602,7 +602,7 @@ function failureCode(err: unknown): PlatformErrorCode {
  * What the admin page shows for a failed turn: this plugin's sentence and, for
  * a failed send, the HTTP status. The error itself is only logged (ADR-0406).
  */
-function operatorText(err: unknown): string {
+function adminText(err: unknown): string {
   return platformErrorText(failureCode(err), platformErrorStatus(err));
 }
 
@@ -610,24 +610,24 @@ function operatorText(err: unknown): string {
 async function sendNotice(rt: TurnRuntime, turn: IncomingTurn, notice: SemanticAnswer): Promise<void> {
   const { core, client, state } = rt;
   try {
-    await emitAnswer(client, turn.conversationId, notice, {
-      conversationKey: turn.conversationId,
+    await emitAnswer(client, turn.chatId, notice, {
+      chatKey: turn.chatId,
       speakerHistory: rt.speakerHistory,
     });
   } catch (err) {
     core.log('error', 'failed to send an iMessage notice', {
       code: failureCode(err),
       error: describeErrorForLog(err),
-      conversationId: turn.conversationId,
+      chatId: turn.chatId,
     });
-    patchState(state, { lastError: operatorText(err), status: 'error' });
+    patchState(state, { lastError: adminText(err), status: 'error' });
   }
 }
 
 /**
  * Answer a turn no Agent may handle (byte5ai/idaria#1598, spec 2042 INV-7).
- * The host refuses a conversation its binding resolver rejects rather than
- * letting another orchestrator answer it; this channel says so in the chat, as
+ * The host refuses a chat its binding resolver rejects rather than
+ * letting another agent answer it; this channel says so in the chat, as
  * a `system` message, instead of running the turn into the default agent.
  *
  * The text goes to the resolver's ChatAgent first: it carries out `/agent
@@ -639,13 +639,13 @@ async function sendNotice(rt: TurnRuntime, turn: IncomingTurn, notice: SemanticA
  * kernel's notice is sent as it is, else the channel's own wording.
  *
  * The channel status is left alone on purpose: a missing binding is an
- * operator configuration gap, not a fault of this channel. Only a failing
+ * administrator configuration gap, not a fault of this channel. Only a failing
  * send — the one thing that IS this channel's job here — is surfaced.
  */
 async function refuseTurn(rt: TurnRuntime, turn: IncomingTurn, route: RefusedRoute): Promise<void> {
   const { core } = rt;
-  core.log('warn', 'iMessage turn refused: no Agent serves this conversation', {
-    conversationId: turn.conversationId,
+  core.log('warn', 'iMessage turn refused: no Agent serves this chat', {
+    chatId: turn.chatId,
     reason: route.reason,
     ...(route.notice ? { notice: route.notice.code } : {}),
   });
@@ -656,20 +656,20 @@ async function refuseTurn(rt: TurnRuntime, turn: IncomingTurn, route: RefusedRou
     try {
       const answer = await route.agent.chat(chatInput(turn));
       if (isNoReply(answer)) {
-        logNoReplyDrop(turn.channelId, { conversationId: turn.conversationId });
+        logNoReplyDrop(turn.channelId, { chatId: turn.chatId });
         return;
       }
       if (answer.speaker?.kind === 'system') {
         reply = answer;
       } else {
         core.log('error', 'iMessage reject answer withheld: the resolver ChatAgent did not answer as system', {
-          conversationId: turn.conversationId,
+          chatId: turn.chatId,
         });
       }
     } catch (err) {
       core.log('error', 'the resolver ChatAgent failed on a refused iMessage turn', {
         error: (err as Error).message,
-        conversationId: turn.conversationId,
+        chatId: turn.chatId,
       });
     }
   }
@@ -677,7 +677,7 @@ async function refuseTurn(rt: TurnRuntime, turn: IncomingTurn, route: RefusedRou
 }
 
 /**
- * The deployment's singleton orchestrator, for a host that publishes NO channel
+ * The instance's singleton agent runtime, for a host that publishes NO channel
  * resolver (no multi-agent registry). Looked up per turn and only then: with a
  * resolver every turn, a refusal included, uses the ChatAgent of the resolve
  * result, because since S1 the singleton refuses every non-canvas turn.

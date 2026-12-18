@@ -24,7 +24,7 @@ describe('verifyWebhookAuth', () => {
     assert.equal(verifyWebhookAuth(SECRET, 'wrong', { 'some-header': ['nope', SECRET] }), true);
   });
 
-  it('rejects wrong or missing credentials', () => {
+  it('rejects wrong or missing secrets', () => {
     assert.equal(verifyWebhookAuth(SECRET, 'wrong', {}), false);
     assert.equal(verifyWebhookAuth(SECRET, undefined, {}), false);
     assert.equal(verifyWebhookAuth(SECRET, undefined, { h: 'wrong', n: 42 }), false);

@@ -23,7 +23,7 @@ export interface ChannelState {
   status: ConnectionStatus;
   /** The configured Sendblue line, or null before config is read. */
   me: IMessageIdentity | null;
-  /** Last error message surfaced to the operator, or null. Outbound send
+  /** Last error message surfaced to the administrator, or null. Outbound send
    *  failures land here — Sendblue has no auth handshake, so a bad API key
    *  pair only ever manifests at send time. */
   lastError: string | null;

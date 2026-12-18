@@ -23,9 +23,9 @@ export interface RenderOptions {
    *  ({@link ANSWER_LINK_DECORATION_ID}); the numbered text list stays the
    *  way to answer either way. */
   choiceLinkUrl?: string;
-  /** Conversation key for the speaker history (name-line decision). */
-  conversationKey?: string;
-  /** Who spoke in which conversation. Defaults to a fresh, empty store. */
+  /** Chat key for the speaker history (name-line decision). */
+  chatKey?: string;
+  /** Who spoke in which chat. Defaults to a fresh, empty store. */
   speakerHistory?: SpeakerHistoryStore;
   /** Decoration gate; defaults to the SDK registry. Injectable for tests. */
   admit?: DecorationGate;
@@ -44,7 +44,7 @@ export function isAnswerLinkAdmitted(admit: DecorationGate = admitDecorations): 
 }
 
 /**
- * Render the orchestrator's channel-agnostic {@link SemanticAnswer} into a
+ * Render the agent runtime's channel-agnostic {@link SemanticAnswer} into a
  * single iMessage text message.
  *
  * iMessage (via Sendblue) is PLAIN TEXT, so the answer is rendered by the SDK
@@ -53,7 +53,7 @@ export function isAnswerLinkAdmitted(admit: DecorationGate = admitDecorations): 
  * colleagues (ADR 0379), a `system` notice as its own text, a card as numbered text.
  * No chips, footers, follow-up lists or disclaimers: those are not declared
  * decorations for this channel. The AI disclosure line is already part of
- * `answer.text` (the operator's `ai_disclosure_frequency`). Markdown in the
+ * `answer.text` (the administrator's `ai_disclosure_frequency`). Markdown in the
  * model-authored fields is degraded to plain text first.
  */
 export function renderAnswer(a: SemanticAnswer, opts?: RenderOptions): string {
@@ -77,7 +77,7 @@ export function renderAnswerParts(a: SemanticAnswer, opts: RenderOptions = {}): 
   const history = opts.speakerHistory ?? new InMemorySpeakerHistoryStore();
   const plain = renderPlainAnswer(plainTextAnswer(a), {
     nativeIdentity: false,
-    conversationKey: opts.conversationKey ?? CHANNEL_TYPE,
+    chatKey: opts.chatKey ?? CHANNEL_TYPE,
     speakerHistory: history,
   });
 

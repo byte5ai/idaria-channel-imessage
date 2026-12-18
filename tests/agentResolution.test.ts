@@ -119,7 +119,7 @@ describe('resolveAgentForTurn — bound or reject, never a fallback', () => {
     assert.equal(asked, 0);
   });
 
-  it('a host with neither resolver nor orchestrator is a failure, not a silent drop', () => {
+  it('a host with neither resolver nor agent runtime is a failure, not a silent drop', () => {
     const r = resolveAgentForTurn(() => undefined, ['S'], () => undefined);
     assert.equal(r.kind, 'resolver-failed');
   });
@@ -170,7 +170,7 @@ describe('principalFor', () => {
     assert.equal(numberFromPrincipal('USER:custom:+491701234567'), '+491701234567');
     assert.equal(numberFromPrincipal('user:teams-aad:abc'), undefined);
     assert.equal(numberFromPrincipal('user:anna@example.com'), undefined);
-    assert.equal(numberFromPrincipal('role:hr'), undefined);
+    assert.equal(numberFromPrincipal('group:hr'), undefined);
     assert.equal(numberFromPrincipal('user:custom:not-a-number'), undefined);
   });
 });

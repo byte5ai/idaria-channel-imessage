@@ -51,7 +51,7 @@ describe('emitter paths (criterion 5)', () => {
     return { client, sent };
   }
 
-  const ctx = () => ({ conversationKey: 'c', speakerHistory: new InMemorySpeakerHistoryStore() });
+  const ctx = () => ({ chatKey: 'c', speakerHistory: new InMemorySpeakerHistoryStore() });
 
   it('refuses an answer that arrives without a speaker: nothing is sent (fail-closed)', async () => {
     const { client, sent } = recordingClient();
